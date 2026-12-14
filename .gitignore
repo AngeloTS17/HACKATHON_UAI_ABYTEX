@@ -39,6 +39,9 @@ yarn-error.log
 /.pi
 /.mcp.json
 /AGENTS.md
+/ARCHITECTURE.md
+/PROJECT.md
+/ROADMAP.md
 /CLAUDE.md
 /boost.json
 /opencode.json
