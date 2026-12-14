@@ -4,12 +4,17 @@ use App\Http\Controllers\AdminPageController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvidenceController;
+use App\Http\Controllers\GithubInstallationController;
+use App\Http\Controllers\GithubPullRequestController;
+use App\Http\Controllers\GithubRepositoryController;
+use App\Http\Controllers\GithubWebhookEventController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDashboardController;
 use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\RequirementCategoryController;
 use App\Http\Controllers\RequirementController;
+use App\Http\Controllers\RequirementPullRequestController;
 use App\Http\Controllers\RequirementUpdateController;
 use App\Http\Controllers\RiskController;
 use App\Http\Controllers\RoleController;
@@ -67,6 +72,19 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('reports/traceability', [TraceabilityReportController::class, 'index'])->name('reports.traceability.index');
     Route::get('reports/traceability/export', [TraceabilityReportController::class, 'export'])->name('reports.traceability.export');
+
+    Route::get('github/installations', [GithubInstallationController::class, 'index'])->name('github.installations.index');
+    Route::post('github/installations', [GithubInstallationController::class, 'store'])->name('github.installations.store');
+    Route::get('projects/{project}/github/repositories', [GithubRepositoryController::class, 'index'])->name('projects.github.repositories.index');
+    Route::post('projects/{project}/github/repositories', [GithubRepositoryController::class, 'store'])->name('projects.github.repositories.store');
+    Route::patch('github/repositories/{repository}', [GithubRepositoryController::class, 'update'])->name('github.repositories.update');
+    Route::get('projects/{project}/github/pull-requests', [GithubPullRequestController::class, 'index'])->name('projects.github.pull-requests.index');
+    Route::post('github/repositories/{repository}/pull-requests/sync', [GithubPullRequestController::class, 'sync'])->name('github.repositories.pull-requests.sync');
+    Route::get('requirements/{requirement}/pull-requests', [RequirementPullRequestController::class, 'index'])->name('requirements.pull-requests.index');
+    Route::post('requirements/{requirement}/pull-requests', [RequirementPullRequestController::class, 'store'])->name('requirements.pull-requests.store');
+    Route::delete('requirements/{requirement}/pull-requests/{pullRequest}', [RequirementPullRequestController::class, 'destroy'])->name('requirements.pull-requests.destroy');
+    Route::get('github/webhook-events', [GithubWebhookEventController::class, 'index'])->name('github.webhook-events.index');
+    Route::post('github/webhook-events/{event}/retry', [GithubWebhookEventController::class, 'retry'])->name('github.webhook-events.retry');
 
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('organizations', [AdminPageController::class, 'organizations'])->name('organizations.index');
