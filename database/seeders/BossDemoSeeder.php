@@ -76,7 +76,7 @@ class BossDemoSeeder extends Seeder
                 [
                     'organization_id' => $userData['organization_id'],
                     'name' => $userData['name'],
-                    'password' => Hash::make('password'),
+                    'password' => Hash::make('abytex123'),
                     'email_verified_at' => now(),
                     'is_active' => true,
                 ],
