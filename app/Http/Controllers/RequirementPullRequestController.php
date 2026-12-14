@@ -8,6 +8,7 @@ use App\Models\Requirement;
 use App\Models\User;
 use App\Services\GithubService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -35,7 +36,7 @@ class RequirementPullRequestController extends Controller
         ]);
     }
 
-    public function store(LinkRequirementPullRequestRequest $request, Requirement $requirement): JsonResponse
+    public function store(LinkRequirementPullRequestRequest $request, Requirement $requirement): JsonResponse|RedirectResponse
     {
         /** @var User $actor */
         $actor = $request->user();
@@ -45,13 +46,17 @@ class RequirementPullRequestController extends Controller
 
         $this->githubService->linkPullRequestManually($requirement, $pullRequest, $actor);
 
-        return response()->json([
-            'message' => 'Pull Request vinculado correctamente.',
-            'technical_integration' => $this->githubService->calculateTechnicalIntegration($requirement->fresh('pullRequests') ?? $requirement),
-        ], 201);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json([
+                'message' => 'Pull Request vinculado correctamente.',
+                'technical_integration' => $this->githubService->calculateTechnicalIntegration($requirement->fresh('pullRequests') ?? $requirement),
+            ], 201);
+        }
+
+        return back()->with('success', "PR #{$pullRequest->number} vinculado al requerimiento.");
     }
 
-    public function destroy(Request $request, Requirement $requirement, GithubPullRequest $pullRequest): JsonResponse
+    public function destroy(Request $request, Requirement $requirement, GithubPullRequest $pullRequest): JsonResponse|RedirectResponse
     {
         Gate::authorize('update', $requirement);
 
@@ -60,8 +65,12 @@ class RequirementPullRequestController extends Controller
 
         $this->githubService->unlinkPullRequest($requirement, $pullRequest, $actor);
 
-        return response()->json([
-            'message' => 'Pull Request desvinculado correctamente.',
-        ]);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json([
+                'message' => 'Pull Request desvinculado correctamente.',
+            ]);
+        }
+
+        return back()->with('success', "PR #{$pullRequest->number} desvinculado del requerimiento.");
     }
 }

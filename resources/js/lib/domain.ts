@@ -77,6 +77,34 @@ export const RISK_STATUS_MAP: Record<
     accepted: { label: 'Aceptado', variant: 'neutral' },
 };
 
+export const GITHUB_PR_STATE_MAP: Record<
+    'open' | 'closed' | 'merged',
+    { label: string; variant: SemanticVariant }
+> = {
+    open: { label: 'Abierto', variant: 'info' },
+    closed: { label: 'Cerrado sin fusionar', variant: 'neutral' },
+    merged: { label: 'Fusionado', variant: 'merge' },
+};
+
+export const GITHUB_INSTALLATION_STATUS_MAP: Record<
+    'active' | 'suspended' | 'revoked',
+    { label: string; variant: SemanticVariant }
+> = {
+    active: { label: 'Activa', variant: 'success' },
+    suspended: { label: 'Suspendida', variant: 'warning' },
+    revoked: { label: 'Revocada', variant: 'error' },
+};
+
+export const GITHUB_WEBHOOK_STATUS_MAP: Record<
+    'pending' | 'processed' | 'failed' | 'ignored',
+    { label: string; variant: SemanticVariant }
+> = {
+    pending: { label: 'Pendiente', variant: 'neutral' },
+    processed: { label: 'Procesado', variant: 'success' },
+    failed: { label: 'Fallido', variant: 'error' },
+    ignored: { label: 'Ignorado', variant: 'neutral' },
+};
+
 export function getRiskSeverity(
     probability: number,
     impact: number,

@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Models\User;
 use App\Services\GithubService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -29,7 +30,7 @@ class GithubRepositoryController extends Controller
         return response()->json(['data' => $repositories]);
     }
 
-    public function store(StoreGithubRepositoryRequest $request, Project $project): JsonResponse
+    public function store(StoreGithubRepositoryRequest $request, Project $project): JsonResponse|RedirectResponse
     {
         /** @var User $actor */
         $actor = $request->user();
@@ -44,10 +45,14 @@ class GithubRepositoryController extends Controller
             $request->validated(),
         );
 
-        return response()->json(['data' => $repository], 201);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $repository], 201);
+        }
+
+        return back()->with('success', "Repositorio {$repository->full_name} vinculado al proyecto.");
     }
 
-    public function update(Request $request, GithubRepository $repository): JsonResponse
+    public function update(Request $request, GithubRepository $repository): JsonResponse|RedirectResponse
     {
         Gate::authorize('update', $repository);
 
@@ -57,6 +62,10 @@ class GithubRepositoryController extends Controller
 
         $repository->update(['is_active' => (bool) $validated['is_active']]);
 
-        return response()->json(['data' => $repository->fresh()]);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $repository->fresh()]);
+        }
+
+        return back()->with('success', "Estado del repositorio {$repository->full_name} actualizado.");
     }
 }

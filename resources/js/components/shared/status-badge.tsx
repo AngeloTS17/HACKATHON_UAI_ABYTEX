@@ -1,5 +1,8 @@
 import { Badge } from '@/components/ui/badge';
 import {
+    GITHUB_INSTALLATION_STATUS_MAP,
+    GITHUB_PR_STATE_MAP,
+    GITHUB_WEBHOOK_STATUS_MAP,
     PROJECT_STATUS_MAP,
     REQUIREMENT_PRIORITY_MAP,
     REQUIREMENT_STATUS_MAP,
@@ -101,4 +104,47 @@ export function RiskSeverityBadge({
             variant={severity.variant}
         />
     );
+}
+
+export function GithubPrStateBadge({
+    state,
+    isDraft = false,
+}: {
+    state: 'open' | 'closed' | 'merged';
+    isDraft?: boolean;
+}) {
+    const config = GITHUB_PR_STATE_MAP[state] ?? {
+        label: state,
+        variant: 'neutral' as SemanticVariant,
+    };
+    return (
+        <SemanticBadge
+            label={isDraft && state === 'open' ? 'Borrador' : config.label}
+            variant={isDraft && state === 'open' ? 'neutral' : config.variant}
+        />
+    );
+}
+
+export function GithubInstallationStatusBadge({
+    status,
+}: {
+    status: 'active' | 'suspended' | 'revoked';
+}) {
+    const config = GITHUB_INSTALLATION_STATUS_MAP[status] ?? {
+        label: status,
+        variant: 'neutral' as SemanticVariant,
+    };
+    return <SemanticBadge label={config.label} variant={config.variant} />;
+}
+
+export function GithubWebhookStatusBadge({
+    status,
+}: {
+    status: 'pending' | 'processed' | 'failed' | 'ignored';
+}) {
+    const config = GITHUB_WEBHOOK_STATUS_MAP[status] ?? {
+        label: status,
+        variant: 'neutral' as SemanticVariant,
+    };
+    return <SemanticBadge label={config.label} variant={config.variant} />;
 }

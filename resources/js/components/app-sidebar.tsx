@@ -6,7 +6,6 @@ import {
     FolderKanban,
     GitBranch,
     LayoutGrid,
-    Rocket,
     Settings,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -52,12 +51,6 @@ const generalItems = [
         href: '/requirements',
         prefix: '/requirements',
         icon: ClipboardList,
-    },
-    {
-        title: 'Despliegues',
-        href: '/deployments',
-        prefix: '/deployments',
-        icon: Rocket,
     },
     {
         title: 'Reportes',

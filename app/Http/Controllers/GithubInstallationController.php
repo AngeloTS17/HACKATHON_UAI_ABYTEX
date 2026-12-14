@@ -8,6 +8,7 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Services\GithubService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -34,7 +35,7 @@ class GithubInstallationController extends Controller
         return response()->json($query->paginate(15));
     }
 
-    public function store(StoreGithubInstallationRequest $request): JsonResponse
+    public function store(StoreGithubInstallationRequest $request): JsonResponse|RedirectResponse
     {
         /** @var User $actor */
         $actor = $request->user();
@@ -48,6 +49,10 @@ class GithubInstallationController extends Controller
 
         $installation = $this->githubService->registerInstallation($organization, $actor, $request->validated());
 
-        return response()->json(['data' => $installation], 201);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $installation], 201);
+        }
+
+        return back()->with('success', "Instalación de GitHub ({$installation->account_login}) registrada.");
     }
 }

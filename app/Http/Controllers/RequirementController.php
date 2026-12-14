@@ -6,12 +6,14 @@ use App\Http\Requests\Requirements\CloseRequirementRequest;
 use App\Http\Requests\Requirements\ReopenRequirementRequest;
 use App\Http\Requests\Requirements\StoreRequirementRequest;
 use App\Http\Requests\Requirements\UpdateRequirementRequest;
+use App\Models\GithubPullRequest;
 use App\Models\Project;
 use App\Models\Requirement;
 use App\Models\RequirementCategory;
 use App\Models\Risk;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Services\GithubService;
 use App\Services\ProjectService;
 use App\Services\RequirementService;
 use Illuminate\Http\JsonResponse;
@@ -28,6 +30,7 @@ class RequirementController extends Controller
         private readonly RequirementService $requirementService,
         private readonly ProjectService $projectService,
         private readonly AuditService $auditService,
+        private readonly GithubService $githubService,
     ) {}
 
     public function catalog(Request $request): Response
@@ -187,16 +190,37 @@ class RequirementController extends Controller
             'closedByUser:id,name,email',
             'updates' => fn ($query) => $query->with(['user:id,name', 'evidences'])->orderByDesc('created_at')->orderByDesc('id'),
             'risks' => fn ($query) => $query->with(['reporter:id,name', 'assignee:id,name'])->orderByDesc('created_at'),
+            'pullRequests.repository:id,name,full_name',
         ]);
 
         if ($request->expectsJson() && ! $request->header('X-Inertia')) {
             return response()->json(['data' => $requirement]);
         }
 
+        $linkedPrIds = $requirement->pullRequests->pluck('id');
+        $canUpdate = $actor->can('update', $requirement);
+
+        $availablePullRequests = $canUpdate
+            ? GithubPullRequest::query()
+                ->whereHas('repository', fn ($q) => $q->where('project_id', $requirement->project_id))
+                ->whereNotIn('id', $linkedPrIds)
+                ->with('repository:id,name,full_name')
+                ->orderByDesc('github_updated_at')
+                ->limit(50)
+                ->get()
+                ->map(fn (GithubPullRequest $pr): array => $this->githubService->formatPullRequestForUser($pr, $actor))
+                ->values()
+            : collect();
+
         return Inertia::render('requirements/show', [
             'requirement' => $requirement,
+            'pullRequests' => $requirement->pullRequests
+                ->map(fn (GithubPullRequest $pr): array => $this->githubService->formatPullRequestForUser($pr, $actor))
+                ->values(),
+            'technicalIntegration' => $this->githubService->calculateTechnicalIntegration($requirement),
+            'availablePullRequests' => $availablePullRequests,
             'permissions' => [
-                'canUpdate' => $actor->can('update', $requirement),
+                'canUpdate' => $canUpdate,
                 'canRecordUpdate' => $actor->can('recordUpdate', $requirement),
                 'canCreateRisk' => $actor->can('create', [Risk::class, $requirement]),
                 'canClose' => $actor->can('close', $requirement),
