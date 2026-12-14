@@ -1,5 +1,10 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { PageHeader } from '@/components/shared/page-header';
+import { ArrowLeft, Building2, CalendarDays, GitBranch } from 'lucide-react';
+import {
+    FieldError,
+    FormErrorSummary,
+} from '@/components/shared/form-feedback';
+import { ModuleHero } from '@/components/shared/module-hero';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,6 +16,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import type { OrganizationSummary } from '@/types/auth';
 
 type ProjectCreateProps = {
@@ -43,22 +49,40 @@ export default function ProjectCreate({
         <>
             <Head title="Nuevo proyecto" />
             <form onSubmit={submit} className="space-y-6">
-                <PageHeader
+                <ModuleHero
                     title="Nuevo proyecto"
-                    description="Configura la información general, organizaciones participantes y planificación del proyecto."
+                    description="Configura la información general, organizaciones participantes y planificación inicial del proyecto."
+                    actions={
+                        <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/18 hover:text-white focus-visible:outline-white"
+                        >
+                            <Link href="/projects">
+                                <ArrowLeft
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
+                                <span>Volver a proyectos</span>
+                            </Link>
+                        </Button>
+                    }
                 />
+
+                <FormErrorSummary errors={form.errors} />
 
                 <div className="grid gap-6 lg:grid-cols-12">
                     <div className="space-y-6 lg:col-span-7">
-                        <Card className="rounded-xl border shadow-xs">
-                            <CardHeader className="pb-3">
-                                <CardTitle className="text-base font-semibold text-foreground">
+                        <Card className="rounded-xl border border-border bg-card shadow-none">
+                            <CardHeader className="border-b border-border-subtle pb-4">
+                                <CardTitle className="text-base font-semibold text-ink">
                                     Información general
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div className="grid gap-4 sm:grid-cols-3">
-                                    <div className="space-y-1.5 sm:col-span-2">
+                            <CardContent className="space-y-4 pt-5">
+                                <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="name">
                                             Nombre del proyecto *
                                         </Label>
@@ -71,15 +95,22 @@ export default function ProjectCreate({
                                                     e.target.value,
                                                 )
                                             }
+                                            aria-invalid={Boolean(
+                                                form.errors.name,
+                                            )}
+                                            aria-describedby={
+                                                form.errors.name
+                                                    ? 'project-name-error'
+                                                    : undefined
+                                            }
                                             placeholder="Ej. Back Office Smart System"
                                         />
-                                        {form.errors.name && (
-                                            <p className="text-xs text-destructive">
-                                                {form.errors.name}
-                                            </p>
-                                        )}
+                                        <FieldError
+                                            id="project-name-error"
+                                            message={form.errors.name}
+                                        />
                                     </div>
-                                    <div className="space-y-1.5">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="code">
                                             Código del proyecto *
                                         </Label>
@@ -92,20 +123,28 @@ export default function ProjectCreate({
                                                     e.target.value.toUpperCase(),
                                                 )
                                             }
+                                            aria-invalid={Boolean(
+                                                form.errors.code,
+                                            )}
+                                            aria-describedby={
+                                                form.errors.code
+                                                    ? 'project-code-error'
+                                                    : undefined
+                                            }
                                             placeholder="BOSS"
+                                            className="font-mono uppercase"
                                         />
-                                        {form.errors.code && (
-                                            <p className="text-xs text-destructive">
-                                                {form.errors.code}
-                                            </p>
-                                        )}
+                                        <FieldError
+                                            id="project-code-error"
+                                            message={form.errors.code}
+                                        />
                                     </div>
                                 </div>
                                 <div className="space-y-1.5">
                                     <Label htmlFor="description">
                                         Descripción (opcional)
                                     </Label>
-                                    <textarea
+                                    <Textarea
                                         id="description"
                                         rows={4}
                                         value={form.data.description}
@@ -115,26 +154,36 @@ export default function ProjectCreate({
                                                 e.target.value,
                                             )
                                         }
+                                        aria-invalid={Boolean(
+                                            form.errors.description,
+                                        )}
+                                        aria-describedby={
+                                            form.errors.description
+                                                ? 'project-description-error'
+                                                : undefined
+                                        }
                                         placeholder="Describe brevemente el objetivo y alcance del proyecto..."
-                                        className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
                                     />
-                                    {form.errors.description && (
-                                        <p className="text-xs text-destructive">
-                                            {form.errors.description}
-                                        </p>
-                                    )}
+                                    <FieldError
+                                        id="project-description-error"
+                                        message={form.errors.description}
+                                    />
                                 </div>
                             </CardContent>
                         </Card>
 
-                        <Card className="rounded-xl border shadow-xs">
-                            <CardHeader className="pb-3">
-                                <CardTitle className="text-base font-semibold text-foreground">
+                        <Card className="rounded-xl border border-border bg-card shadow-none">
+                            <CardHeader className="flex flex-row items-center gap-2 border-b border-border-subtle pb-4">
+                                <Building2
+                                    className="size-4 text-primary"
+                                    aria-hidden="true"
+                                />
+                                <CardTitle className="text-base font-semibold text-ink">
                                     Organizaciones
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="grid gap-4 sm:grid-cols-2">
-                                <div className="space-y-1.5">
+                            <CardContent className="grid grid-cols-1 items-start gap-4 pt-5 md:grid-cols-2">
+                                <div className="min-w-0 space-y-1.5">
                                     <Label htmlFor="provider_id">
                                         Empresa proveedora *
                                     </Label>
@@ -144,7 +193,17 @@ export default function ProjectCreate({
                                             form.setData('provider_id', v)
                                         }
                                     >
-                                        <SelectTrigger id="provider_id">
+                                        <SelectTrigger
+                                            id="provider_id"
+                                            aria-invalid={Boolean(
+                                                form.errors.provider_id,
+                                            )}
+                                            aria-describedby={
+                                                form.errors.provider_id
+                                                    ? 'project-provider-error'
+                                                    : undefined
+                                            }
+                                        >
                                             <SelectValue placeholder="Seleccionar proveedor" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -158,14 +217,13 @@ export default function ProjectCreate({
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    {form.errors.provider_id && (
-                                        <p className="text-xs text-destructive">
-                                            {form.errors.provider_id}
-                                        </p>
-                                    )}
+                                    <FieldError
+                                        id="project-provider-error"
+                                        message={form.errors.provider_id}
+                                    />
                                 </div>
 
-                                <div className="space-y-1.5">
+                                <div className="min-w-0 space-y-1.5">
                                     <Label htmlFor="client_id">Cliente *</Label>
                                     <Select
                                         value={form.data.client_id}
@@ -173,7 +231,17 @@ export default function ProjectCreate({
                                             form.setData('client_id', v)
                                         }
                                     >
-                                        <SelectTrigger id="client_id">
+                                        <SelectTrigger
+                                            id="client_id"
+                                            aria-invalid={Boolean(
+                                                form.errors.client_id,
+                                            )}
+                                            aria-describedby={
+                                                form.errors.client_id
+                                                    ? 'project-client-error'
+                                                    : undefined
+                                            }
+                                        >
                                             <SelectValue placeholder="Seleccionar cliente" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -187,26 +255,29 @@ export default function ProjectCreate({
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    {form.errors.client_id && (
-                                        <p className="text-xs text-destructive">
-                                            {form.errors.client_id}
-                                        </p>
-                                    )}
+                                    <FieldError
+                                        id="project-client-error"
+                                        message={form.errors.client_id}
+                                    />
                                 </div>
                             </CardContent>
                         </Card>
                     </div>
 
                     <div className="space-y-6 lg:col-span-5">
-                        <Card className="rounded-xl border shadow-xs">
-                            <CardHeader className="pb-3">
-                                <CardTitle className="text-base font-semibold text-foreground">
+                        <Card className="rounded-xl border border-border bg-card shadow-none">
+                            <CardHeader className="flex flex-row items-center gap-2 border-b border-border-subtle pb-4">
+                                <CalendarDays
+                                    className="size-4 text-primary"
+                                    aria-hidden="true"
+                                />
+                                <CardTitle className="text-base font-semibold text-ink">
                                     Planificación
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <div className="space-y-1.5">
+                            <CardContent className="space-y-4 pt-5">
+                                <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="start_date">
                                             Fecha de inicio (opcional)
                                         </Label>
@@ -220,9 +291,21 @@ export default function ProjectCreate({
                                                     e.target.value,
                                                 )
                                             }
+                                            aria-invalid={Boolean(
+                                                form.errors.start_date,
+                                            )}
+                                            aria-describedby={
+                                                form.errors.start_date
+                                                    ? 'project-start-date-error'
+                                                    : undefined
+                                            }
+                                        />
+                                        <FieldError
+                                            id="project-start-date-error"
+                                            message={form.errors.start_date}
                                         />
                                     </div>
-                                    <div className="space-y-1.5">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="end_date">
                                             Fecha de fin (opcional)
                                         </Label>
@@ -236,15 +319,22 @@ export default function ProjectCreate({
                                                     e.target.value,
                                                 )
                                             }
+                                            aria-invalid={Boolean(
+                                                form.errors.end_date,
+                                            )}
+                                            aria-describedby={
+                                                form.errors.end_date
+                                                    ? 'project-end-date-error'
+                                                    : undefined
+                                            }
                                         />
-                                        {form.errors.end_date && (
-                                            <p className="text-xs text-destructive">
-                                                {form.errors.end_date}
-                                            </p>
-                                        )}
+                                        <FieldError
+                                            id="project-end-date-error"
+                                            message={form.errors.end_date}
+                                        />
                                     </div>
                                 </div>
-                                <div className="space-y-1.5">
+                                <div className="min-w-0 space-y-1.5">
                                     <Label htmlFor="status">Estado *</Label>
                                     <Select
                                         value={form.data.status}
@@ -252,7 +342,17 @@ export default function ProjectCreate({
                                             form.setData('status', v)
                                         }
                                     >
-                                        <SelectTrigger id="status">
+                                        <SelectTrigger
+                                            id="status"
+                                            aria-invalid={Boolean(
+                                                form.errors.status,
+                                            )}
+                                            aria-describedby={
+                                                form.errors.status
+                                                    ? 'project-status-error'
+                                                    : undefined
+                                            }
+                                        >
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -267,17 +367,25 @@ export default function ProjectCreate({
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
+                                    <FieldError
+                                        id="project-status-error"
+                                        message={form.errors.status}
+                                    />
                                 </div>
                             </CardContent>
                         </Card>
 
-                        <Card className="rounded-xl border shadow-xs">
-                            <CardHeader className="pb-3">
-                                <CardTitle className="text-base font-semibold text-foreground">
+                        <Card className="rounded-xl border border-border bg-card shadow-none">
+                            <CardHeader className="flex flex-row items-center gap-2 border-b border-border-subtle pb-4">
+                                <GitBranch
+                                    className="size-4 text-primary"
+                                    aria-hidden="true"
+                                />
+                                <CardTitle className="text-base font-semibold text-ink">
                                     Referencia del repositorio (opcional)
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-3">
+                            <CardContent className="space-y-3 pt-5">
                                 <div className="space-y-1.5">
                                     <Label htmlFor="repository_url">
                                         URL de referencia
@@ -292,15 +400,22 @@ export default function ProjectCreate({
                                                 e.target.value,
                                             )
                                         }
+                                        aria-invalid={Boolean(
+                                            form.errors.repository_url,
+                                        )}
+                                        aria-describedby={
+                                            form.errors.repository_url
+                                                ? 'project-repo-error'
+                                                : undefined
+                                        }
                                         placeholder="https://github.com/waytech/boss"
                                     />
-                                    {form.errors.repository_url && (
-                                        <p className="text-xs text-destructive">
-                                            {form.errors.repository_url}
-                                        </p>
-                                    )}
+                                    <FieldError
+                                        id="project-repo-error"
+                                        message={form.errors.repository_url}
+                                    />
                                 </div>
-                                <p className="rounded-lg bg-accent/60 p-3 text-xs text-primary">
+                                <p className="rounded-lg border border-status-info-border bg-status-info-bg p-3 text-xs leading-relaxed text-primary">
                                     Los repositorios sincronizados se vinculan
                                     desde Integraciones → GitHub después de
                                     crear el proyecto.
@@ -310,7 +425,7 @@ export default function ProjectCreate({
                     </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
+                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border-subtle pt-4">
                     <Button variant="outline" asChild>
                         <Link href="/projects">Cancelar</Link>
                     </Button>

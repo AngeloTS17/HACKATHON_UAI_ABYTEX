@@ -1,8 +1,15 @@
-import { FileText, Film, Image as ImageIcon, Trash2, Upload } from 'lucide-react';
-import { useRef } from 'react';
+import {
+    FileText,
+    Film,
+    Image as ImageIcon,
+    Trash2,
+    Upload,
+} from 'lucide-react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatFileSize } from '@/lib/domain';
+import { cn } from '@/lib/utils';
 
 export type PendingEvidence = {
     file: File;
@@ -19,6 +26,7 @@ export function EvidenceUploader({
     error?: string;
 }) {
     const inputRef = useRef<HTMLInputElement | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
 
     const handleFiles = (fileList: FileList | null) => {
         if (!fileList || fileList.length === 0) {
@@ -48,64 +56,88 @@ export function EvidenceUploader({
 
     const renderFileIcon = (file: File) => {
         if (file.type.startsWith('image/')) {
-            return <ImageIcon className="size-4 text-primary" />;
+            return (
+                <ImageIcon className="size-4 text-primary" aria-hidden="true" />
+            );
         }
         if (file.type.startsWith('video/')) {
-            return <Film className="size-4 text-primary" />;
+            return <Film className="size-4 text-primary" aria-hidden="true" />;
         }
-        return <FileText className="size-4 text-primary" />;
+        return <FileText className="size-4 text-primary" aria-hidden="true" />;
     };
 
     return (
         <div className="space-y-3">
-            <div
+            <button
+                type="button"
                 onClick={() => inputRef.current?.click()}
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        inputRef.current?.click();
-                    }
+                onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
                 }}
-                role="button"
-                tabIndex={0}
-                className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary/50 px-4 py-6 text-center transition-colors hover:bg-accent/50"
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    handleFiles(e.dataTransfer.files);
+                }}
+                className={cn(
+                    'flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-6 text-center transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary',
+                    isDragging
+                        ? 'border-brand-secondary bg-surface-hover'
+                        : 'border-border bg-surface-soft/75 hover:border-primary/45 hover:bg-surface-hover/70',
+                )}
             >
-                <Upload className="mb-2 size-5 text-primary" />
-                <p className="text-sm font-medium text-foreground">
-                    Haz clic para seleccionar evidencias
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <div className="mb-2 flex size-9 items-center justify-center rounded-lg border border-border-subtle bg-card text-primary">
+                    <Upload className="size-4" aria-hidden="true" />
+                </div>
+                <span className="text-sm font-medium text-ink">
+                    Seleccionar o arrastrar evidencias
+                </span>
+                <span className="mt-1 max-w-[44ch] text-xs leading-relaxed text-muted-foreground">
                     Imágenes (JPG, PNG, WEBP), videos (MP4, WEBM, MOV) o
                     documentos (PDF, DOCX, XLSX, TXT, CSV)
-                </p>
-                <input
-                    ref={inputRef}
-                    type="file"
-                    multiple
-                    accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.pdf,.docx,.xlsx,.txt,.csv"
-                    className="hidden"
-                    onChange={(e) => handleFiles(e.target.files)}
-                />
-            </div>
+                </span>
+            </button>
 
-            {error && <p className="text-xs text-destructive">{error}</p>}
+            <input
+                ref={inputRef}
+                type="file"
+                multiple
+                accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.pdf,.docx,.xlsx,.txt,.csv"
+                className="sr-only"
+                aria-label="Seleccionar archivos de evidencia"
+                onChange={(e) => handleFiles(e.target.files)}
+            />
+
+            {error && (
+                <p
+                    role="alert"
+                    className="text-xs font-medium text-destructive"
+                >
+                    {error}
+                </p>
+            )}
 
             {items.length > 0 && (
                 <div className="space-y-2">
                     {items.map((item, index) => (
                         <div
-                            key={`${item.file.name}-${index}`}
+                            key={`${item.file.name}-${item.file.size}-${index}`}
                             className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3 sm:flex-row sm:items-center"
                         >
                             <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                                <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent">
+                                <div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-surface-soft">
                                     {renderFileIcon(item.file)}
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm font-medium text-foreground">
+                                    <p
+                                        className="truncate text-sm font-medium text-ink"
+                                        title={item.file.name}
+                                    >
                                         {item.file.name}
                                     </p>
-                                    <p className="text-xs text-muted-foreground">
+                                    <p className="text-xs text-muted-foreground tabular-nums">
                                         {formatFileSize(item.file.size)}
                                     </p>
                                 </div>
@@ -115,6 +147,7 @@ export function EvidenceUploader({
                                 onChange={(e) =>
                                     updateDescription(index, e.target.value)
                                 }
+                                aria-label={`Descripción para ${item.file.name}`}
                                 placeholder="Descripción de la evidencia (opcional)"
                                 className="h-9 sm:w-64"
                             />
@@ -122,10 +155,13 @@ export function EvidenceUploader({
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                aria-label="Eliminar archivo"
+                                aria-label={`Eliminar ${item.file.name}`}
                                 onClick={() => removeAt(index)}
                             >
-                                <Trash2 className="size-4 text-destructive" />
+                                <Trash2
+                                    className="size-4 text-destructive"
+                                    aria-hidden="true"
+                                />
                             </Button>
                         </div>
                     ))}

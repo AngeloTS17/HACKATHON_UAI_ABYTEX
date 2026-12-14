@@ -46,10 +46,20 @@ const applyTheme = (appearance: Appearance): void => {
         return;
     }
 
+    const styleEl = document.createElement('style');
+    styleEl.textContent = '*,*::before,*::after{transition:none!important;}';
+    document.head.appendChild(styleEl);
+
     const isDark = isDarkMode(appearance);
 
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+
+    // Force style flush so transitions do not smear across theme swap
+    void getComputedStyle(document.body).opacity;
+    window.requestAnimationFrame(() => {
+        styleEl.remove();
+    });
 };
 
 const subscribe = (callback: () => void) => {

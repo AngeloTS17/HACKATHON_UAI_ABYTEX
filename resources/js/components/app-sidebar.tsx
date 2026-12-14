@@ -117,15 +117,15 @@ export function AppSidebar() {
         currentUrl === prefix || currentUrl.startsWith(`${prefix}/`);
 
     return (
-        <Sidebar
-            collapsible="icon"
-            variant="floating"
-            className="p-3"
-        >
-            <SidebarHeader className="px-3 pt-4 pb-2">
+        <Sidebar collapsible="icon" variant="sidebar">
+            <SidebarHeader className="px-3 pt-2.5 pb-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton
+                            size="lg"
+                            asChild
+                            className="h-10 hover:bg-surface-hover"
+                        >
                             <Link href="/dashboard" prefetch>
                                 <AppLogo />
                             </Link>
@@ -134,12 +134,12 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarSeparator className="mx-3 my-1 bg-[#e2e8f0]" />
+            <SidebarSeparator className="mx-3 bg-sidebar-border" />
 
-            <SidebarContent className="px-2 py-2">
-                <SidebarGroup>
-                    <SidebarGroupLabel className="px-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                        General
+            <SidebarContent className="[scrollbar-width:none] gap-1 overflow-x-hidden px-2 py-1.5 [&::-webkit-scrollbar]:hidden">
+                <SidebarGroup className="p-1.5">
+                    <SidebarGroupLabel className="h-6 px-2 text-[11px] font-medium text-muted-foreground">
+                        Espacio de trabajo
                     </SidebarGroupLabel>
                     <SidebarMenu className="space-y-0.5">
                         {generalItems.map((item) => {
@@ -153,12 +153,15 @@ export function AppSidebar() {
                                         tooltip={{ children: item.title }}
                                         className={
                                             active
-                                                ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground data-[active=true]:bg-primary data-[active=true]:text-primary-foreground'
-                                                : 'text-foreground hover:bg-accent hover:text-primary'
+                                                ? 'h-8 bg-primary font-medium text-primary-foreground transition-[background-color,color] duration-150 ease-out hover:bg-primary-hover hover:text-primary-foreground data-[active=true]:bg-primary data-[active=true]:text-primary-foreground'
+                                                : 'h-8 text-foreground transition-[background-color,color] duration-150 ease-out hover:bg-surface-hover hover:text-primary'
                                         }
                                     >
                                         <Link href={item.href} prefetch>
-                                            <Icon className="size-4" />
+                                            <Icon
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
                                             <span>{item.title}</span>
                                         </Link>
                                     </SidebarMenuButton>
@@ -168,8 +171,8 @@ export function AppSidebar() {
                     </SidebarMenu>
                 </SidebarGroup>
 
-                <SidebarGroup>
-                    <SidebarGroupLabel className="px-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                <SidebarGroup className="p-1.5">
+                    <SidebarGroupLabel className="h-6 px-2 text-[11px] font-medium text-muted-foreground">
                         Configuración
                     </SidebarGroupLabel>
                     <SidebarMenu className="space-y-0.5">
@@ -181,17 +184,21 @@ export function AppSidebar() {
                                 <CollapsibleTrigger asChild>
                                     <SidebarMenuButton
                                         tooltip={{ children: 'Integraciones' }}
-                                        className="text-foreground hover:bg-accent hover:text-primary"
+                                        className="h-8 text-foreground transition-[background-color,color] duration-150 ease-out hover:bg-surface-hover hover:text-primary"
                                     >
-                                        <GitBranch className="size-4" />
+                                        <GitBranch
+                                            className="size-4"
+                                            aria-hidden="true"
+                                        />
                                         <span>Integraciones</span>
                                         <ChevronDown
-                                            className={`ml-auto size-4 transition-transform ${integrationsOpen ? 'rotate-180' : ''}`}
+                                            aria-hidden="true"
+                                            className={`ml-auto size-4 transition-transform duration-150 ease-out ${integrationsOpen ? 'rotate-180' : ''}`}
                                         />
                                     </SidebarMenuButton>
                                 </CollapsibleTrigger>
                                 <CollapsibleContent>
-                                    <SidebarMenuSub className="border-l border-[#e2e8f0]">
+                                    <SidebarMenuSub className="gap-0.5 border-l border-sidebar-border py-0.5">
                                         <SidebarMenuSubItem>
                                             <SidebarMenuSubButton
                                                 asChild
@@ -202,8 +209,8 @@ export function AppSidebar() {
                                                     isActivePrefix(
                                                         '/integrations/github',
                                                     )
-                                                        ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
-                                                        : 'text-foreground hover:bg-accent hover:text-primary'
+                                                        ? 'h-7 bg-primary font-medium text-primary-foreground transition-[background-color,color] duration-150 ease-out hover:bg-primary-hover hover:text-primary-foreground'
+                                                        : 'h-7 text-foreground transition-[background-color,color] duration-150 ease-out hover:bg-surface-hover hover:text-primary'
                                                 }
                                             >
                                                 <Link
@@ -230,17 +237,21 @@ export function AppSidebar() {
                                             tooltip={{
                                                 children: 'Administración',
                                             }}
-                                            className="text-foreground hover:bg-accent hover:text-primary"
+                                            className="h-8 text-foreground transition-[background-color,color] duration-150 ease-out hover:bg-surface-hover hover:text-primary"
                                         >
-                                            <Settings className="size-4" />
+                                            <Settings
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
                                             <span>Administración</span>
                                             <ChevronDown
-                                                className={`ml-auto size-4 transition-transform ${adminOpen ? 'rotate-180' : ''}`}
+                                                aria-hidden="true"
+                                                className={`ml-auto size-4 transition-transform duration-150 ease-out ${adminOpen ? 'rotate-180' : ''}`}
                                             />
                                         </SidebarMenuButton>
                                     </CollapsibleTrigger>
                                     <CollapsibleContent>
-                                        <SidebarMenuSub className="border-l border-[#e2e8f0]">
+                                        <SidebarMenuSub className="gap-0.5 border-l border-sidebar-border py-0.5">
                                             {visibleAdminItems.map((sub) => {
                                                 const active = isActivePrefix(
                                                     sub.href,
@@ -254,8 +265,8 @@ export function AppSidebar() {
                                                             isActive={active}
                                                             className={
                                                                 active
-                                                                    ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
-                                                                    : 'text-foreground hover:bg-accent hover:text-primary'
+                                                                    ? 'h-7 bg-primary font-medium text-primary-foreground transition-[background-color,color] duration-150 ease-out hover:bg-primary-hover hover:text-primary-foreground'
+                                                                    : 'h-7 text-foreground transition-[background-color,color] duration-150 ease-out hover:bg-surface-hover hover:text-primary'
                                                             }
                                                         >
                                                             <Link
@@ -279,7 +290,7 @@ export function AppSidebar() {
                 </SidebarGroup>
             </SidebarContent>
 
-            <SidebarSeparator className="mx-3 my-1 bg-[#e2e8f0]" />
+            <SidebarSeparator className="mx-3 bg-sidebar-border" />
 
             <SidebarFooter className="p-2">
                 <NavUser />
