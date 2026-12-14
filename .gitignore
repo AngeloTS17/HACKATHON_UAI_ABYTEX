@@ -47,3 +47,25 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+# Local secrets, runtime data and design tooling artifacts
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sql
+*.sql.gz
+*.log
+/.impeccable/
+/.playwright-mcp/
+/.publish-checkout/
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/storage/**
+!/storage/**/
+!/storage/**/.gitignore
