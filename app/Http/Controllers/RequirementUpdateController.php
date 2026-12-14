@@ -7,6 +7,7 @@ use App\Models\Requirement;
 use App\Models\User;
 use App\Services\RequirementService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 
@@ -27,7 +28,7 @@ class RequirementUpdateController extends Controller
         return response()->json($updates);
     }
 
-    public function store(StoreRequirementUpdateRequest $request, Requirement $requirement): JsonResponse
+    public function store(StoreRequirementUpdateRequest $request, Requirement $requirement): JsonResponse|RedirectResponse
     {
         /** @var User $actor */
         $actor = $request->user();
@@ -49,6 +50,12 @@ class RequirementUpdateController extends Controller
             $descriptions,
         );
 
-        return response()->json(['data' => $update], 201);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $update], 201);
+        }
+
+        return redirect()
+            ->route('requirements.show', $requirement)
+            ->with('success', "Avance registrado ({$update->new_progress}%).");
     }
 }

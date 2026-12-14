@@ -7,6 +7,7 @@ use App\Http\Requests\Users\UpdateUserRequest;
 use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -30,14 +31,20 @@ class UserController extends Controller
         return response()->json($query->paginate(15));
     }
 
-    public function store(StoreUserRequest $request): JsonResponse
+    public function store(StoreUserRequest $request): JsonResponse|RedirectResponse
     {
         /** @var User $actor */
         $actor = $request->user();
 
         $user = $this->userService->createUser($actor, $request->validated());
 
-        return response()->json(['data' => $user], 201);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $user], 201);
+        }
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('success', "Usuario {$user->name} creado correctamente.");
     }
 
     public function show(User $user): JsonResponse
@@ -49,13 +56,17 @@ class UserController extends Controller
         ]);
     }
 
-    public function update(UpdateUserRequest $request, User $user): JsonResponse
+    public function update(UpdateUserRequest $request, User $user): JsonResponse|RedirectResponse
     {
         /** @var User $actor */
         $actor = $request->user();
 
         $updated = $this->userService->updateUser($actor, $user, $request->validated());
 
-        return response()->json(['data' => $updated]);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $updated]);
+        }
+
+        return back()->with('success', "Usuario {$updated->name} actualizado.");
     }
 }
