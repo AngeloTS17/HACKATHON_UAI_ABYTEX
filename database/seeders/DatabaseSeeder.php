@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             RequirementCategorySeeder::class,
             BossDemoSeeder::class,
+            BossRequirementsSeeder::class,
         ]);
     }
 }
