@@ -58,7 +58,9 @@ export default function Login({ status, canResetPassword }: Props) {
                                     spellCheck={false}
                                     className="auth-input"
                                     aria-invalid={Boolean(errors.email)}
-                                    aria-describedby={errors.email ? 'email-error' : undefined}
+                                    aria-describedby={
+                                        errors.email ? 'email-error' : undefined
+                                    }
                                 />
                                 <InputError
                                     id="email-error"
@@ -69,7 +71,10 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <div className="auth-field-group">
                                 <div className="auth-password-heading">
-                                    <Label htmlFor="password" className="auth-label">
+                                    <Label
+                                        htmlFor="password"
+                                        className="auth-label"
+                                    >
                                         Contraseña
                                     </Label>
                                     {canResetPassword && (
@@ -89,7 +94,9 @@ export default function Login({ status, canResetPassword }: Props) {
                                     className="auth-input"
                                     aria-invalid={Boolean(errors.password)}
                                     aria-describedby={
-                                        errors.password ? 'password-error' : undefined
+                                        errors.password
+                                            ? 'password-error'
+                                            : undefined
                                     }
                                 />
                                 <InputError
@@ -116,14 +123,21 @@ export default function Login({ status, canResetPassword }: Props) {
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}
-                                {processing ? 'Iniciando sesión…' : 'Entrar al espacio'}
-                                {!processing && <ArrowRight aria-hidden="true" />}
+                                {processing
+                                    ? 'Iniciando sesión…'
+                                    : 'Entrar al espacio'}
+                                {!processing && (
+                                    <ArrowRight aria-hidden="true" />
+                                )}
                             </Button>
                         </div>
 
                         <div className="auth-register-prompt">
                             <span>¿Necesitas una cuenta?</span>
-                            <TextLink href={register()} className="auth-inline-link">
+                            <TextLink
+                                href={register()}
+                                className="auth-inline-link"
+                            >
                                 Crear cuenta
                             </TextLink>
                         </div>
@@ -132,7 +146,8 @@ export default function Login({ status, canResetPassword }: Props) {
             </Form>
 
             <p className="auth-form-footnote">
-                Al ingresar, solo verás los proyectos habilitados para tu organización.
+                Al ingresar, solo verás los proyectos habilitados para tu
+                organización.
             </p>
         </>
     );
