@@ -7,6 +7,7 @@ use App\Jobs\ProcessGithubWebhookEventJob;
 use App\Models\GithubInstallation;
 use App\Models\GithubWebhookEvent;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -28,14 +29,18 @@ class GithubWebhookEventController extends Controller
         return response()->json($query->paginate(25));
     }
 
-    public function retry(GithubWebhookEvent $event): JsonResponse
+    public function retry(Request $request, GithubWebhookEvent $event): JsonResponse|RedirectResponse
     {
         Gate::authorize('manageWebhooks', GithubInstallation::class);
 
         if ($event->status !== GithubWebhookEventStatus::Failed) {
-            return response()->json([
-                'message' => 'Solo se pueden reintentar eventos en estado fallido.',
-            ], 422);
+            if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+                return response()->json([
+                    'message' => 'Solo se pueden reintentar eventos en estado fallido.',
+                ], 422);
+            }
+
+            return back()->with('error', 'Solo se pueden reintentar eventos en estado fallido.');
         }
 
         $event->update([
@@ -45,9 +50,13 @@ class GithubWebhookEventController extends Controller
 
         ProcessGithubWebhookEventJob::dispatch($event->id);
 
-        return response()->json([
-            'message' => 'Evento reencolado para procesamiento.',
-            'data' => $event->fresh(),
-        ], 202);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json([
+                'message' => 'Evento reencolado para procesamiento.',
+                'data' => $event->fresh(),
+            ], 202);
+        }
+
+        return back()->with('success', 'Evento de webhook reencolado para procesamiento.');
     }
 }

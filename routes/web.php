@@ -5,6 +5,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EvidenceController;
 use App\Http\Controllers\GithubInstallationController;
+use App\Http\Controllers\GithubIntegrationPageController;
 use App\Http\Controllers\GithubPullRequestController;
 use App\Http\Controllers\GithubRepositoryController;
 use App\Http\Controllers\GithubWebhookEventController;
@@ -94,8 +95,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('audit-logs', [AdminPageController::class, 'auditLogs'])->name('audit-logs.index');
     });
 
-    Route::inertia('deployments', 'deployments/index')->name('deployments.index');
-    Route::inertia('integrations/github', 'integrations/github/index')->name('integrations.github.index');
+    Route::get('integrations/github', [GithubIntegrationPageController::class, 'index'])->name('integrations.github.index');
 });
 
 require __DIR__.'/settings.php';

@@ -238,3 +238,105 @@ export type Paginated<T> = {
     from: number | null;
     to: number | null;
 };
+
+export type GithubPullRequestState = 'open' | 'closed' | 'merged';
+export type GithubInstallationStatus = 'active' | 'suspended' | 'revoked';
+export type GithubWebhookEventStatus =
+    | 'pending'
+    | 'processed'
+    | 'failed'
+    | 'ignored';
+
+export type GithubInstallationItem = {
+    id: number;
+    organization_id: number;
+    github_installation_id: number;
+    github_account_id: number;
+    account_login: string;
+    account_type: string;
+    status: GithubInstallationStatus;
+    last_synced_at: string | null;
+    created_at: string;
+    repositories_count?: number;
+    organization?: OrganizationSummary;
+    connected_by?: UserBrief;
+};
+
+export type GithubRepositoryItem = {
+    id: number;
+    project_id: number;
+    github_installation_id: number;
+    github_repository_id: number;
+    owner: string;
+    name: string;
+    full_name: string;
+    html_url: string;
+    default_branch: string;
+    is_private: boolean;
+    is_active: boolean;
+    last_synced_at: string | null;
+    pull_requests_count?: number;
+    project?: { id: number; code: string; name: string };
+    installation?: {
+        id: number;
+        account_login: string;
+        status: GithubInstallationStatus;
+    };
+};
+
+export type GithubPullRequestItem = {
+    id: number;
+    repository_id?: number;
+    repository_name?: string;
+    repository_full_name?: string;
+    github_pr_id?: number;
+    number: number;
+    title: string;
+    body?: string | null;
+    author_login?: string;
+    head_branch?: string;
+    base_branch?: string;
+    head_sha?: string | null;
+    merge_commit_sha?: string | null;
+    html_url?: string;
+    state: GithubPullRequestState;
+    is_draft: boolean;
+    additions?: number | null;
+    deletions?: number | null;
+    changed_files?: number | null;
+    github_created_at?: string;
+    github_updated_at: string;
+    merged_at: string | null;
+    closed_at: string | null;
+    link_source?: 'manual' | 'automatic' | null;
+    requirements?: {
+        id: number;
+        code: string;
+        title: string;
+        status: RequirementStatus;
+        progress: number;
+    }[];
+};
+
+export type TechnicalIntegrationSummary = {
+    total_prs: number;
+    merged_prs: number;
+    open_prs: number;
+    closed_prs: number;
+    percentage: number | null;
+    label: string;
+};
+
+export type GithubWebhookEventItem = {
+    id: number;
+    delivery_id: string;
+    repository_id: number | null;
+    event_type: string;
+    action: string | null;
+    status: GithubWebhookEventStatus;
+    attempts: number;
+    error_message: string | null;
+    received_at: string;
+    processed_at: string | null;
+    repository?: { id: number; full_name: string; project_id: number } | null;
+};
