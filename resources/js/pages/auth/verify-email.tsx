@@ -1,9 +1,4 @@
-// Components
-import { Form, Head } from '@inertiajs/react';
-import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
-import { logout } from '@/routes';
+import { Head } from '@inertiajs/react';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     return (
@@ -16,7 +11,6 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     you provided during registration.
                 </div>
             )}
-
         </>
     );
 }
