@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'github' => [
+        'app_id' => env('GITHUB_APP_ID'),
+        'private_key' => env('GITHUB_APP_PRIVATE_KEY'),
+        'webhook_secret' => env('GITHUB_WEBHOOK_SECRET'),
+        'api_url' => env('GITHUB_API_URL', 'https://api.github.com'),
+        'token' => env('GITHUB_ACCESS_TOKEN'),
+    ],
+
 ];
