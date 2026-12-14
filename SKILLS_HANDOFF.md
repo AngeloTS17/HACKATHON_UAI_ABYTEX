@@ -9,17 +9,17 @@ No contiene credenciales ni datos de usuarios. Es una guía de uso, no una copia
 
 ## 2. Skills utilizadas en el trabajo de interfaz
 
-| Skill | Para qué la usamos |
-|---|---|
-| `frontend-design` | Dirección visual, composición y diferenciación frente a plantillas genéricas. |
-| `ui-ux-pro-max` | Consulta de patrones UX, paletas, tipografía, accesibilidad y recomendaciones según el tipo de producto. |
-| `impeccable` | Brief de la superficie, criterio de acabado, revisión visual y documentación del sistema de diseño. |
-| `better-layout` | Distribución, alineación, espaciado y adaptación a distintos tamaños de ventana. |
-| `better-typography` | Jerarquía, tamaños, pesos, interlineado y legibilidad. |
-| `better-colors` | Roles de color, contraste y consistencia de la paleta. |
-| `better-motion` | Animaciones útiles, entradas escalonadas, microinteracciones y movimiento reducido. |
-| `better-accessibility` | Navegación por teclado, foco visible, formularios accesibles y preferencias del usuario. |
-| `web-design-guidelines` | Referencia para revisar buenas prácticas de interfaz web. |
+| Skill                   | Para qué la usamos                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------- |
+| `frontend-design`       | Dirección visual, composición y diferenciación frente a plantillas genéricas.                            |
+| `ui-ux-pro-max`         | Consulta de patrones UX, paletas, tipografía, accesibilidad y recomendaciones según el tipo de producto. |
+| `impeccable`            | Brief de la superficie, criterio de acabado, revisión visual y documentación del sistema de diseño.      |
+| `better-layout`         | Distribución, alineación, espaciado y adaptación a distintos tamaños de ventana.                         |
+| `better-typography`     | Jerarquía, tamaños, pesos, interlineado y legibilidad.                                                   |
+| `better-colors`         | Roles de color, contraste y consistencia de la paleta.                                                   |
+| `better-motion`         | Animaciones útiles, entradas escalonadas, microinteracciones y movimiento reducido.                      |
+| `better-accessibility`  | Navegación por teclado, foco visible, formularios accesibles y preferencias del usuario.                 |
+| `web-design-guidelines` | Referencia para revisar buenas prácticas de interfaz web.                                                |
 
 También está disponible `better-ui`, para el pulido de componentes, iconos y superficies. Aplicar las skills según la tarea; no ejecutar todas por rutina.
 
@@ -27,12 +27,12 @@ También está disponible `better-ui`, para el pulido de componentes, iconos y s
 
 Estas capacidades no implican que sus técnicas estén implementadas en el login:
 
-| Skill o colección | Cuándo corresponde |
-|---|---|
-| `gsap-framer-scroll-animation` | Recorridos narrativos y animaciones vinculadas al scroll. El login de escritorio no usa scroll. |
-| `threejs-*` | Escenas 3D, shaders, iluminación, interacción, carga de recursos y rendimiento, cuando la superficie lo justifique. El login actual usa SVG, no Three.js. |
-| UX: `ux-heuristics-review`, `ux-research-methods`, `journey-mapping`, `cognitive-load-conversion` | Investigación, revisión de recorridos, carga cognitiva y evaluación de usabilidad. |
-| `better-interface`, `better-writing`, `general-design-review` | Revisión de interacción, textos y consistencia de producto. |
+| Skill o colección                                                                                 | Cuándo corresponde                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gsap-framer-scroll-animation`                                                                    | Recorridos narrativos y animaciones vinculadas al scroll. El login de escritorio no usa scroll.                                                           |
+| `threejs-*`                                                                                       | Escenas 3D, shaders, iluminación, interacción, carga de recursos y rendimiento, cuando la superficie lo justifique. El login actual usa SVG, no Three.js. |
+| UX: `ux-heuristics-review`, `ux-research-methods`, `journey-mapping`, `cognitive-load-conversion` | Investigación, revisión de recorridos, carga cognitiva y evaluación de usabilidad.                                                                        |
+| `better-interface`, `better-writing`, `general-design-review`                                     | Revisión de interacción, textos y consistencia de producto.                                                                                               |
 
 ### Seguridad disponible
 
@@ -64,17 +64,17 @@ Las instalaciones locales de esta sesión se encuentran principalmente en `~/.ag
 
 Las preferencias más recientes sustituyen la propuesta anterior de fondo oscuro, violeta y menta.
 
-| Rol | Valor actual |
-|---|---|
-| Principal | `#074559` |
-| Principal hover | `#053647` |
-| Textos | `#475569` |
-| Acento secundario | `#0D7490` |
-| Fondo principal | `#FFFFFF` |
-| Fondo suave | `#F4F8FA` |
-| Bordes | `#CFDAE1` |
-| Error | `#B42335` |
-| Tipografía | Instrument Sans |
+| Rol               | Valor actual    |
+| ----------------- | --------------- |
+| Principal         | `#074559`       |
+| Principal hover   | `#053647`       |
+| Textos            | `#475569`       |
+| Acento secundario | `#0D7490`       |
+| Fondo principal   | `#FFFFFF`       |
+| Fondo suave       | `#F4F8FA`       |
+| Bordes            | `#CFDAE1`       |
+| Error             | `#B42335`       |
+| Tipografía        | Instrument Sans |
 
 La fuente de verdad de estos valores es `resources/css/auth-login.css`; revisar también los tokens globales de `resources/css/app.css` antes de extender la identidad al dashboard.
 
@@ -104,15 +104,15 @@ La fuente de verdad de estos valores es `resources/css/auth-login.css`; revisar 
 
 ## 7. Archivos principales
 
-| Archivo | Responsabilidad |
-|---|---|
-| `resources/js/layouts/auth-login-layout.tsx` | Marca, composición y red SVG animada. |
-| `resources/js/pages/auth/login.tsx` | Formulario y estados de autenticación. |
-| `resources/css/auth-login.css` | Tokens y estilos del login. |
-| `resources/css/app.css` | Estilos globales e importación del CSS de autenticación. |
-| `resources/js/app.tsx` | Selección del layout del login. |
-| `resources/js/components/password-input.tsx` | Campo de contraseña y control de visibilidad. |
-| `package.json` y `package-lock.json` | Dependencias y versiones. |
+| Archivo                                      | Responsabilidad                                          |
+| -------------------------------------------- | -------------------------------------------------------- |
+| `resources/js/layouts/auth-login-layout.tsx` | Marca, composición y red SVG animada.                    |
+| `resources/js/pages/auth/login.tsx`          | Formulario y estados de autenticación.                   |
+| `resources/css/auth-login.css`               | Tokens y estilos del login.                              |
+| `resources/css/app.css`                      | Estilos globales e importación del CSS de autenticación. |
+| `resources/js/app.tsx`                       | Selección del layout del login.                          |
+| `resources/js/components/password-input.tsx` | Campo de contraseña y control de visibilidad.            |
+| `package.json` y `package-lock.json`         | Dependencias y versiones.                                |
 
 ## 8. Forma de trabajar
 
