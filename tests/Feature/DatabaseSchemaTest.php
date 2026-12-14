@@ -32,6 +32,7 @@ use App\Models\Risk;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\BossDemoSeeder;
+use Database\Seeders\BossRequirementsSeeder;
 use Database\Seeders\RequirementCategorySeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Facades\Schema;
@@ -253,12 +254,14 @@ test('seeders are idempotent and populate roles, categories, and BOSS demo data'
         RoleSeeder::class,
         RequirementCategorySeeder::class,
         BossDemoSeeder::class,
+        BossRequirementsSeeder::class,
     ]);
 
     $this->seed([
         RoleSeeder::class,
         RequirementCategorySeeder::class,
         BossDemoSeeder::class,
+        BossRequirementsSeeder::class,
     ]);
 
     expect(Role::query()->count())->toBe(5);
@@ -266,4 +269,7 @@ test('seeders are idempotent and populate roles, categories, and BOSS demo data'
     expect(Organization::query()->whereIn('name', ['Waytech Perú', 'IBR'])->count())->toBe(2);
     expect(Project::query()->where('code', 'BOSS')->exists())->toBeTrue();
     expect(ProjectMember::query()->count())->toBe(5);
+    expect(Requirement::query()->count())->toBe(5);
+    expect(RequirementUpdate::query()->count())->toBe(13);
+    expect(Risk::query()->count())->toBe(5);
 });
