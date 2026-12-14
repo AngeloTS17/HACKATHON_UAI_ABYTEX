@@ -8,7 +8,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -130,16 +129,6 @@ export default function Login({ status, canResetPassword }: Props) {
                                     <ArrowRight aria-hidden="true" />
                                 )}
                             </Button>
-                        </div>
-
-                        <div className="auth-register-prompt">
-                            <span>¿Necesitas una cuenta?</span>
-                            <TextLink
-                                href={register()}
-                                className="auth-inline-link"
-                            >
-                                Crear cuenta
-                            </TextLink>
                         </div>
                     </>
                 )}
