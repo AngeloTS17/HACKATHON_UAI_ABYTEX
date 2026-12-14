@@ -1,11 +1,15 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import {
     EvidenceUploader,
     type PendingEvidence,
 } from '@/components/shared/evidence-uploader';
-import { PageHeader } from '@/components/shared/page-header';
+import {
+    FieldError,
+    FormErrorSummary,
+} from '@/components/shared/form-feedback';
+import { ModuleHero } from '@/components/shared/module-hero';
 import { RequirementStatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,13 +27,17 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { ALLOWED_NEXT_STATUSES, REQUIREMENT_STATUS_MAP } from '@/lib/domain';
+import { cn } from '@/lib/utils';
 import type { Auth } from '@/types';
 import type { RequirementItem, RequirementStatus } from '@/types/domain';
 
 type RequirementUpdateCreateProps = {
     requirement: RequirementItem;
 };
+
+const QUICK_PROGRESS_STEPS = [25, 50, 75, 100];
 
 export default function RequirementUpdateCreate({
     requirement,
@@ -79,7 +87,10 @@ export default function RequirementUpdateCreate({
 
         evidences.forEach((item, index) => {
             formData.append(`evidences[${index}]`, item.file);
-            formData.append(`evidence_descriptions[${index}]`, item.description);
+            formData.append(
+                `evidence_descriptions[${index}]`,
+                item.description,
+            );
         });
 
         setProcessing(true);
@@ -95,30 +106,59 @@ export default function RequirementUpdateCreate({
         });
     };
 
+    const deltaTone =
+        delta > 0
+            ? 'border-status-success-border bg-status-success-bg text-status-success-fg'
+            : delta < 0
+              ? 'border-status-warning-border bg-status-warning-bg text-status-warning-fg'
+              : 'border-border-subtle bg-surface-soft text-ink';
+
+    const evidenceError = errors.evidences || errors['evidences.0'];
+
     return (
         <>
             <Head title={`Registrar avance — ${requirement.code}`} />
             <form onSubmit={submit} className="space-y-6">
-                <PageHeader
+                <ModuleHero
                     title="Registrar avance"
-                    description="Registra el progreso, actividades realizadas y evidencias. El historial anterior nunca se sobrescribe."
+                    description={`${requirement.code} — ${requirement.title}. El historial anterior nunca se sobrescribe.`}
+                    badge={
+                        <>
+                            <span className="inline-flex items-center rounded-md border border-white/20 bg-white/12 px-2 py-0.5 font-mono text-xs font-semibold text-white">
+                                {requirement.code}
+                            </span>
+                            <RequirementStatusBadge
+                                status={requirement.status}
+                            />
+                            <span className="inline-flex items-center rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-xs font-semibold text-[#67d5ec] tabular-nums">
+                                Progreso actual: {requirement.progress}%
+                            </span>
+                        </>
+                    }
+                    actions={
+                        <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/18 hover:text-white focus-visible:outline-white"
+                        >
+                            <Link href={`/requirements/${requirement.id}`}>
+                                <ArrowLeft
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
+                                <span>Volver al requerimiento</span>
+                            </Link>
+                        </Button>
+                    }
                 />
+
+                <FormErrorSummary errors={errors} />
 
                 <div className="grid gap-6 lg:grid-cols-12">
                     <div className="space-y-6 lg:col-span-8">
-                        <Card className="rounded-xl border shadow-xs">
-                            <CardContent className="space-y-4 p-5">
-                                <div className="rounded-lg border border-border/60 bg-accent/50 px-4 py-3">
-                                    <p className="text-sm font-semibold text-primary">
-                                        {requirement.code} | {requirement.title}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        Proyecto:{' '}
-                                        {requirement.project?.code ?? '—'} —{' '}
-                                        {requirement.project?.name ?? ''}
-                                    </p>
-                                </div>
-
+                        <Card className="rounded-xl border border-border bg-card shadow-none">
+                            <CardContent className="space-y-5 p-5">
                                 <div className="space-y-1.5">
                                     <Label htmlFor="title">
                                         Título del avance *
@@ -129,104 +169,151 @@ export default function RequirementUpdateCreate({
                                         onChange={(e) =>
                                             setTitle(e.target.value)
                                         }
+                                        aria-invalid={Boolean(errors.title)}
+                                        aria-describedby={
+                                            errors.title
+                                                ? 'update-title-error'
+                                                : undefined
+                                        }
                                         placeholder="Ej. Implementación de validaciones y pruebas"
                                     />
-                                    {errors.title && (
-                                        <p className="text-xs text-destructive">
-                                            {errors.title}
-                                        </p>
-                                    )}
+                                    <FieldError
+                                        id="update-title-error"
+                                        message={errors.title}
+                                    />
                                 </div>
 
                                 <div className="space-y-1.5">
                                     <Label htmlFor="description">
                                         Descripción del avance *
                                     </Label>
-                                    <textarea
+                                    <Textarea
                                         id="description"
                                         rows={4}
                                         value={description}
                                         onChange={(e) =>
                                             setDescription(e.target.value)
                                         }
+                                        aria-invalid={Boolean(
+                                            errors.description,
+                                        )}
+                                        aria-describedby={
+                                            errors.description
+                                                ? 'update-description-error'
+                                                : undefined
+                                        }
                                         placeholder="Detalla las actividades realizadas, resultados y observaciones..."
-                                        className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
                                     />
-                                    {errors.description && (
-                                        <p className="text-xs text-destructive">
-                                            {errors.description}
-                                        </p>
-                                    )}
+                                    <FieldError
+                                        id="update-description-error"
+                                        message={errors.description}
+                                    />
                                 </div>
 
-                                <div className="grid gap-4 sm:grid-cols-12">
-                                    <div className="space-y-1.5 sm:col-span-3">
+                                <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-12">
+                                    <div className="min-w-0 space-y-1.5 md:col-span-4">
                                         <Label>Progreso anterior</Label>
-                                        <div className="flex h-9 items-center rounded-md border border-border bg-secondary px-3 text-sm font-medium text-muted-foreground tabular-nums">
+                                        <div className="flex h-9 items-center rounded-lg border border-border-subtle bg-surface-soft px-3 text-sm font-semibold text-muted-foreground tabular-nums">
                                             {requirement.progress}%
                                         </div>
                                     </div>
-                                    <div className="space-y-1.5 sm:col-span-9">
-                                        <Label htmlFor="new_progress">
-                                            Nuevo progreso (0–100) *
-                                        </Label>
-                                        <div className="flex items-center gap-3">
+                                    <div className="min-w-0 space-y-2 md:col-span-8">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <Label htmlFor="new_progress">
+                                                Nuevo progreso (0–100) *
+                                            </Label>
+                                            <div className="flex flex-wrap gap-1">
+                                                {QUICK_PROGRESS_STEPS.map(
+                                                    (step) => (
+                                                        <button
+                                                            key={step}
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setNewProgress(
+                                                                    step,
+                                                                )
+                                                            }
+                                                            className={cn(
+                                                                'rounded-md border px-2 py-0.5 text-xs font-medium tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary',
+                                                                newProgress ===
+                                                                    step
+                                                                    ? 'border-primary bg-primary text-primary-foreground'
+                                                                    : 'border-border-subtle bg-surface-soft text-foreground hover:bg-surface-hover hover:text-primary',
+                                                            )}
+                                                        >
+                                                            {step}%
+                                                        </button>
+                                                    ),
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-3">
                                             <input
                                                 type="range"
                                                 min={0}
                                                 max={100}
                                                 value={newProgress}
+                                                aria-label="Control deslizante de nuevo progreso"
                                                 onChange={(e) =>
                                                     setNewProgress(
                                                         Number(e.target.value),
                                                     )
                                                 }
-                                                className="h-2 flex-1 cursor-pointer accent-[#074559]"
+                                                className="h-2 min-w-36 flex-1 cursor-pointer accent-primary"
                                             />
-                                            <Input
-                                                id="new_progress"
-                                                type="number"
-                                                min={0}
-                                                max={100}
-                                                value={newProgress}
-                                                onChange={(e) =>
-                                                    setNewProgress(
-                                                        Math.max(
-                                                            0,
-                                                            Math.min(
-                                                                100,
-                                                                Number(
-                                                                    e.target
-                                                                        .value,
+                                            <div className="flex shrink-0 items-center gap-1.5">
+                                                <Input
+                                                    id="new_progress"
+                                                    type="number"
+                                                    min={0}
+                                                    max={100}
+                                                    value={newProgress}
+                                                    aria-invalid={Boolean(
+                                                        errors.new_progress,
+                                                    )}
+                                                    aria-describedby={
+                                                        errors.new_progress
+                                                            ? 'new_progress-error'
+                                                            : undefined
+                                                    }
+                                                    onChange={(e) =>
+                                                        setNewProgress(
+                                                            Math.max(
+                                                                0,
+                                                                Math.min(
+                                                                    100,
+                                                                    Number(
+                                                                        e.target
+                                                                            .value,
+                                                                    ),
                                                                 ),
                                                             ),
-                                                        ),
-                                                    )
-                                                }
-                                                className="h-9 w-20 text-right tabular-nums"
-                                            />
-                                            <span className="text-sm font-medium text-muted-foreground">
-                                                %
-                                            </span>
+                                                        )
+                                                    }
+                                                    className="h-9 w-20 text-right tabular-nums"
+                                                />
+                                                <span className="text-sm font-medium text-muted-foreground">
+                                                    %
+                                                </span>
+                                            </div>
                                         </div>
-                                        {errors.new_progress && (
-                                            <p className="text-xs text-destructive">
-                                                {errors.new_progress}
-                                            </p>
-                                        )}
+                                        <FieldError
+                                            id="new_progress-error"
+                                            message={errors.new_progress}
+                                        />
                                     </div>
                                 </div>
 
-                                <div className="grid gap-4 sm:grid-cols-3">
-                                    <div className="space-y-1.5">
+                                <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label>Estado anterior</Label>
-                                        <div className="flex h-9 items-center rounded-md border border-border bg-secondary px-3">
+                                        <div className="flex h-9 items-center rounded-lg border border-border-subtle bg-surface-soft px-3">
                                             <RequirementStatusBadge
                                                 status={requirement.status}
                                             />
                                         </div>
                                     </div>
-                                    <div className="space-y-1.5">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="new_status">
                                             Nuevo estado *
                                         </Label>
@@ -238,7 +325,17 @@ export default function RequirementUpdateCreate({
                                                 )
                                             }
                                         >
-                                            <SelectTrigger id="new_status">
+                                            <SelectTrigger
+                                                id="new_status"
+                                                aria-invalid={Boolean(
+                                                    errors.new_status,
+                                                )}
+                                                aria-describedby={
+                                                    errors.new_status
+                                                        ? 'new_status-error'
+                                                        : undefined
+                                                }
+                                            >
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -256,13 +353,12 @@ export default function RequirementUpdateCreate({
                                                 ))}
                                             </SelectContent>
                                         </Select>
-                                        {errors.new_status && (
-                                            <p className="text-xs text-destructive">
-                                                {errors.new_status}
-                                            </p>
-                                        )}
+                                        <FieldError
+                                            id="new_status-error"
+                                            message={errors.new_status}
+                                        />
                                     </div>
-                                    <div className="space-y-1.5">
+                                    <div className="min-w-0 space-y-1.5 md:col-span-2">
                                         <Label htmlFor="hours_spent">
                                             Horas dedicadas (opcional)
                                         </Label>
@@ -275,45 +371,56 @@ export default function RequirementUpdateCreate({
                                             onChange={(e) =>
                                                 setHoursSpent(e.target.value)
                                             }
+                                            aria-invalid={Boolean(
+                                                errors.hours_spent,
+                                            )}
+                                            aria-describedby={
+                                                errors.hours_spent
+                                                    ? 'hours_spent-error'
+                                                    : undefined
+                                            }
                                             placeholder="Ej. 4"
+                                            className="sm:max-w-xs"
+                                        />
+                                        <FieldError
+                                            id="hours_spent-error"
+                                            message={errors.hours_spent}
                                         />
                                     </div>
                                 </div>
 
-                                <div className="space-y-1.5 pt-2">
+                                <div className="space-y-2 pt-1">
                                     <Label>
                                         Evidencias multimedia (opcional)
                                     </Label>
                                     <EvidenceUploader
                                         items={evidences}
                                         onChange={setEvidences}
-                                        error={
-                                            errors.evidences ||
-                                            errors['evidences.0']
-                                        }
+                                        error={evidenceError}
                                     />
                                 </div>
 
                                 <Collapsible
                                     open={techOpen}
                                     onOpenChange={setTechOpen}
-                                    className="rounded-lg border border-border/80 p-3"
+                                    className="rounded-lg border border-border-subtle bg-surface-soft/50 p-3.5"
                                 >
                                     <CollapsibleTrigger asChild>
                                         <button
                                             type="button"
-                                            className="flex w-full items-center justify-between text-sm font-medium text-foreground"
+                                            className="flex w-full items-center justify-between text-sm font-medium text-ink focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary"
                                         >
                                             <span>
                                                 Referencias técnicas (opcional)
                                             </span>
                                             <ChevronDown
-                                                className={`size-4 transition-transform ${techOpen ? 'rotate-180' : ''}`}
+                                                aria-hidden="true"
+                                                className={`size-4 text-muted-foreground transition-transform duration-150 ${techOpen ? 'rotate-180' : ''}`}
                                             />
                                         </button>
                                     </CollapsibleTrigger>
-                                    <CollapsibleContent className="mt-3 grid gap-3 sm:grid-cols-2">
-                                        <div className="space-y-1.5">
+                                    <CollapsibleContent className="mt-3 grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
+                                        <div className="min-w-0 space-y-1.5">
                                             <Label htmlFor="commit_hash">
                                                 Commit hash
                                             </Label>
@@ -325,10 +432,22 @@ export default function RequirementUpdateCreate({
                                                         e.target.value,
                                                     )
                                                 }
+                                                aria-invalid={Boolean(
+                                                    errors.commit_hash,
+                                                )}
+                                                aria-describedby={
+                                                    errors.commit_hash
+                                                        ? 'commit_hash-error'
+                                                        : undefined
+                                                }
                                                 placeholder="Ej. a1b2c3d"
                                             />
+                                            <FieldError
+                                                id="commit_hash-error"
+                                                message={errors.commit_hash}
+                                            />
                                         </div>
-                                        <div className="space-y-1.5">
+                                        <div className="min-w-0 space-y-1.5">
                                             <Label htmlFor="pull_request_url">
                                                 URL de Pull Request
                                             </Label>
@@ -341,7 +460,21 @@ export default function RequirementUpdateCreate({
                                                         e.target.value,
                                                     )
                                                 }
+                                                aria-invalid={Boolean(
+                                                    errors.pull_request_url,
+                                                )}
+                                                aria-describedby={
+                                                    errors.pull_request_url
+                                                        ? 'pull_request_url-error'
+                                                        : undefined
+                                                }
                                                 placeholder="https://github.com/..."
+                                            />
+                                            <FieldError
+                                                id="pull_request_url-error"
+                                                message={
+                                                    errors.pull_request_url
+                                                }
                                             />
                                         </div>
                                     </CollapsibleContent>
@@ -350,35 +483,43 @@ export default function RequirementUpdateCreate({
                         </Card>
                     </div>
 
-                    <div className="lg:col-span-4">
-                        <Card className="rounded-xl border shadow-xs">
-                            <CardHeader className="pb-3">
-                                <CardTitle className="text-base font-semibold text-foreground">
+                    <aside className="lg:sticky lg:top-20 lg:col-span-4 lg:self-start">
+                        <Card className="gap-0 overflow-hidden rounded-xl border border-border bg-card py-0 shadow-none">
+                            <CardHeader className="border-b border-border-subtle px-5 py-4">
+                                <CardTitle className="text-base font-semibold text-ink">
                                     Resumen del avance
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div className="flex items-center justify-between gap-2">
-                                    <div className="flex-1 rounded-lg bg-secondary p-3 text-center">
-                                        <p className="text-2xl font-semibold text-foreground tabular-nums">
+                            <CardContent className="space-y-4 p-5">
+                                <div className="flex items-center justify-between gap-2.5">
+                                    <div className="flex-1 rounded-lg border border-border-subtle bg-surface-soft p-3 text-center">
+                                        <p className="text-2xl font-semibold text-ink tabular-nums">
                                             {requirement.progress}%
                                         </p>
                                         <p className="text-xs text-muted-foreground">
                                             Anterior
                                         </p>
                                     </div>
-                                    <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-                                    <div className="flex-1 rounded-lg bg-[#dcfce7] p-3 text-center">
-                                        <p className="text-2xl font-semibold text-[#166534] tabular-nums">
+                                    <ArrowRight
+                                        className="size-4 shrink-0 text-muted-foreground"
+                                        aria-hidden="true"
+                                    />
+                                    <div
+                                        className={cn(
+                                            'flex-1 rounded-lg border p-3 text-center transition-colors duration-150',
+                                            deltaTone,
+                                        )}
+                                    >
+                                        <p className="text-2xl font-semibold tabular-nums">
                                             {newProgress}%
                                         </p>
-                                        <p className="text-xs text-[#166534]">
+                                        <p className="text-xs font-medium">
                                             Nuevo
                                         </p>
                                     </div>
                                 </div>
 
-                                <p className="text-center text-xs font-medium text-primary">
+                                <p className="text-center text-xs font-medium text-primary tabular-nums">
                                     {delta > 0
                                         ? `+${delta} puntos porcentuales`
                                         : delta < 0
@@ -386,38 +527,50 @@ export default function RequirementUpdateCreate({
                                           : 'Sin cambio de porcentaje'}
                                 </p>
 
-                                <div className="space-y-2 border-t border-border/60 pt-3 text-xs">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-muted-foreground">
+                                <dl className="space-y-2.5 border-t border-border-subtle pt-4 text-xs">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <dt className="text-muted-foreground">
                                             Estado anterior
-                                        </span>
-                                        <RequirementStatusBadge
-                                            status={requirement.status}
-                                        />
+                                        </dt>
+                                        <dd>
+                                            <RequirementStatusBadge
+                                                status={requirement.status}
+                                            />
+                                        </dd>
                                     </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-muted-foreground">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <dt className="text-muted-foreground">
                                             Nuevo estado
-                                        </span>
-                                        <RequirementStatusBadge
-                                            status={newStatus}
-                                        />
+                                        </dt>
+                                        <dd>
+                                            <RequirementStatusBadge
+                                                status={newStatus}
+                                            />
+                                        </dd>
                                     </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-muted-foreground">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <dt className="text-muted-foreground">
                                             Autor del avance
-                                        </span>
-                                        <span className="font-medium text-foreground">
+                                        </dt>
+                                        <dd className="font-medium text-ink">
                                             {auth.user.name}
-                                        </span>
+                                        </dd>
                                     </div>
-                                </div>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <dt className="text-muted-foreground">
+                                            Evidencias adjuntas
+                                        </dt>
+                                        <dd className="font-medium text-ink tabular-nums">
+                                            {evidences.length}
+                                        </dd>
+                                    </div>
+                                </dl>
                             </CardContent>
                         </Card>
-                    </div>
+                    </aside>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
+                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border-subtle pt-4">
                     <Button variant="outline" asChild>
                         <Link href={`/requirements/${requirement.id}`}>
                             Cancelar

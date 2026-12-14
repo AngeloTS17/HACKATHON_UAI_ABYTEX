@@ -12,6 +12,7 @@ export function ProgressDisplay({
     className?: string;
 }) {
     const clamped = Math.max(0, Math.min(100, Math.round(value)));
+    const isComplete = clamped === 100;
 
     return (
         <div className={cn('space-y-1.5', className)}>
@@ -23,15 +24,32 @@ export function ProgressDisplay({
                         </span>
                     )}
                     {showValue && (
-                        <span className="font-semibold text-primary tabular-nums">
+                        <span
+                            className={cn(
+                                'font-semibold tabular-nums',
+                                isComplete
+                                    ? 'text-status-success-fg'
+                                    : 'text-primary',
+                            )}
+                        >
                             {clamped}%
                         </span>
                     )}
                 </div>
             )}
-            <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+            <div
+                role="progressbar"
+                aria-label={label ?? 'Progreso'}
+                aria-valuenow={clamped}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-2 w-full overflow-hidden rounded-full bg-secondary"
+            >
                 <div
-                    className="h-full rounded-full bg-primary transition-all"
+                    className={cn(
+                        'h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none',
+                        isComplete ? 'bg-status-success-fg' : 'bg-primary',
+                    )}
                     style={{ width: `${clamped}%` }}
                 />
             </div>

@@ -1,11 +1,15 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Lock } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
     EvidenceUploader,
     type PendingEvidence,
 } from '@/components/shared/evidence-uploader';
-import { PageHeader } from '@/components/shared/page-header';
+import {
+    FieldError,
+    FormErrorSummary,
+} from '@/components/shared/form-feedback';
+import { ModuleHero } from '@/components/shared/module-hero';
 import { ProgressDisplay } from '@/components/shared/progress-display';
 import { RequirementStatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +23,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import type { ProjectItem, RequirementCategoryItem } from '@/types/domain';
 
 type RequirementCreateProps = {
@@ -99,7 +104,10 @@ export default function RequirementCreate({
 
         evidences.forEach((item, index) => {
             formData.append(`evidences[${index}]`, item.file);
-            formData.append(`evidence_descriptions[${index}]`, item.description);
+            formData.append(
+                `evidence_descriptions[${index}]`,
+                item.description,
+            );
         });
 
         setProcessing(true);
@@ -115,26 +123,46 @@ export default function RequirementCreate({
         });
     };
 
+    const evidenceError = errors.evidences || errors['evidences.0'];
+
     return (
         <>
             <Head title="Nuevo requerimiento" />
             <form onSubmit={submit} className="space-y-6">
-                <PageHeader
+                <ModuleHero
                     title="Nuevo requerimiento"
                     description="Registra un nuevo requerimiento funcional o técnico. El servidor generará su código único y el avance inicial al 0%."
+                    actions={
+                        <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/18 hover:text-white focus-visible:outline-white"
+                        >
+                            <Link href="/requirements">
+                                <ArrowLeft
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
+                                <span>Volver a requerimientos</span>
+                            </Link>
+                        </Button>
+                    }
                 />
+
+                <FormErrorSummary errors={errors} />
 
                 <div className="grid gap-6 lg:grid-cols-12">
                     <div className="space-y-6 lg:col-span-8">
-                        <Card className="rounded-xl border shadow-xs">
-                            <CardHeader className="pb-3">
-                                <CardTitle className="text-base font-semibold text-foreground">
+                        <Card className="rounded-xl border border-border bg-card shadow-none">
+                            <CardHeader className="border-b border-border-subtle pb-4">
+                                <CardTitle className="text-base font-semibold text-ink">
                                     Información del requerimiento
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div className="grid gap-4 sm:grid-cols-3">
-                                    <div className="space-y-1.5 sm:col-span-2">
+                            <CardContent className="space-y-5 pt-5">
+                                <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="project_id">
                                             Proyecto *
                                         </Label>
@@ -142,7 +170,17 @@ export default function RequirementCreate({
                                             value={projectId}
                                             onValueChange={handleProjectChange}
                                         >
-                                            <SelectTrigger id="project_id">
+                                            <SelectTrigger
+                                                id="project_id"
+                                                aria-invalid={Boolean(
+                                                    errors.project_id,
+                                                )}
+                                                aria-describedby={
+                                                    errors.project_id
+                                                        ? 'project_id-error'
+                                                        : undefined
+                                                }
+                                            >
                                                 <SelectValue placeholder="Seleccionar proyecto" />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -156,21 +194,23 @@ export default function RequirementCreate({
                                                 ))}
                                             </SelectContent>
                                         </Select>
-                                        {errors.project_id && (
-                                            <p className="text-xs text-destructive">
-                                                {errors.project_id}
-                                            </p>
-                                        )}
+                                        <FieldError
+                                            id="project_id-error"
+                                            message={errors.project_id}
+                                        />
                                     </div>
-                                    <div className="space-y-1.5">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label>Código generado</Label>
-                                        <div className="flex h-9 items-center justify-between rounded-md border border-border bg-secondary px-3 text-xs font-medium text-muted-foreground">
-                                            <span>
+                                        <div className="flex h-9 items-center justify-between rounded-lg border border-border-subtle bg-surface-soft px-3 font-mono text-xs font-medium text-muted-foreground">
+                                            <span className="truncate">
                                                 {selectedProject
                                                     ? `${selectedProject.code}-REQ-###`
                                                     : 'Automático'}
                                             </span>
-                                            <Lock className="size-3.5" />
+                                            <Lock
+                                                className="size-3.5 shrink-0 text-muted-foreground"
+                                                aria-hidden="true"
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -185,41 +225,52 @@ export default function RequirementCreate({
                                         onChange={(e) =>
                                             setTitle(e.target.value)
                                         }
+                                        aria-invalid={Boolean(errors.title)}
+                                        aria-describedby={
+                                            errors.title
+                                                ? 'title-error'
+                                                : undefined
+                                        }
                                         placeholder="Ej. Mejorar el módulo de reclamos"
                                     />
-                                    {errors.title && (
-                                        <p className="text-xs text-destructive">
-                                            {errors.title}
-                                        </p>
-                                    )}
+                                    <FieldError
+                                        id="title-error"
+                                        message={errors.title}
+                                    />
                                 </div>
 
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <div className="space-y-1.5">
+                                <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="description">
                                             Descripción *
                                         </Label>
-                                        <textarea
+                                        <Textarea
                                             id="description"
                                             rows={4}
                                             value={description}
                                             onChange={(e) =>
                                                 setDescription(e.target.value)
                                             }
+                                            aria-invalid={Boolean(
+                                                errors.description,
+                                            )}
+                                            aria-describedby={
+                                                errors.description
+                                                    ? 'description-error'
+                                                    : undefined
+                                            }
                                             placeholder="Describe el requerimiento, su objetivo y el valor esperado..."
-                                            className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
                                         />
-                                        {errors.description && (
-                                            <p className="text-xs text-destructive">
-                                                {errors.description}
-                                            </p>
-                                        )}
+                                        <FieldError
+                                            id="description-error"
+                                            message={errors.description}
+                                        />
                                     </div>
-                                    <div className="space-y-1.5">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="acceptance_criteria">
                                             Criterios de aceptación (opcional)
                                         </Label>
-                                        <textarea
+                                        <Textarea
                                             id="acceptance_criteria"
                                             rows={4}
                                             value={acceptanceCriteria}
@@ -228,14 +279,25 @@ export default function RequirementCreate({
                                                     e.target.value,
                                                 )
                                             }
+                                            aria-invalid={Boolean(
+                                                errors.acceptance_criteria,
+                                            )}
+                                            aria-describedby={
+                                                errors.acceptance_criteria
+                                                    ? 'acceptance-error'
+                                                    : undefined
+                                            }
                                             placeholder="Ej. Validar campos obligatorios, mostrar mensajes claros..."
-                                            className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
+                                        />
+                                        <FieldError
+                                            id="acceptance-error"
+                                            message={errors.acceptance_criteria}
                                         />
                                     </div>
                                 </div>
 
-                                <div className="grid gap-4 sm:grid-cols-3">
-                                    <div className="space-y-1.5">
+                                <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="category_id">
                                             Categoría *
                                         </Label>
@@ -243,7 +305,17 @@ export default function RequirementCreate({
                                             value={categoryId}
                                             onValueChange={setCategoryId}
                                         >
-                                            <SelectTrigger id="category_id">
+                                            <SelectTrigger
+                                                id="category_id"
+                                                aria-invalid={Boolean(
+                                                    errors.category_id,
+                                                )}
+                                                aria-describedby={
+                                                    errors.category_id
+                                                        ? 'category_id-error'
+                                                        : undefined
+                                                }
+                                            >
                                                 <SelectValue placeholder="Seleccionar" />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -257,14 +329,13 @@ export default function RequirementCreate({
                                                 ))}
                                             </SelectContent>
                                         </Select>
-                                        {errors.category_id && (
-                                            <p className="text-xs text-destructive">
-                                                {errors.category_id}
-                                            </p>
-                                        )}
+                                        <FieldError
+                                            id="category_id-error"
+                                            message={errors.category_id}
+                                        />
                                     </div>
 
-                                    <div className="space-y-1.5">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="priority">
                                             Prioridad *
                                         </Label>
@@ -272,7 +343,17 @@ export default function RequirementCreate({
                                             value={priority}
                                             onValueChange={setPriority}
                                         >
-                                            <SelectTrigger id="priority">
+                                            <SelectTrigger
+                                                id="priority"
+                                                aria-invalid={Boolean(
+                                                    errors.priority,
+                                                )}
+                                                aria-describedby={
+                                                    errors.priority
+                                                        ? 'priority-error'
+                                                        : undefined
+                                                }
+                                            >
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -290,9 +371,13 @@ export default function RequirementCreate({
                                                 </SelectItem>
                                             </SelectContent>
                                         </Select>
+                                        <FieldError
+                                            id="priority-error"
+                                            message={errors.priority}
+                                        />
                                     </div>
 
-                                    <div className="space-y-1.5">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="assigned_to">
                                             Responsable (opcional)
                                         </Label>
@@ -300,7 +385,17 @@ export default function RequirementCreate({
                                             value={assignedTo}
                                             onValueChange={setAssignedTo}
                                         >
-                                            <SelectTrigger id="assigned_to">
+                                            <SelectTrigger
+                                                id="assigned_to"
+                                                aria-invalid={Boolean(
+                                                    errors.assigned_to,
+                                                )}
+                                                aria-describedby={
+                                                    errors.assigned_to
+                                                        ? 'assigned_to-error'
+                                                        : undefined
+                                                }
+                                            >
                                                 <SelectValue placeholder="Sin asignar" />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -319,16 +414,13 @@ export default function RequirementCreate({
                                                 ))}
                                             </SelectContent>
                                         </Select>
-                                        {errors.assigned_to && (
-                                            <p className="text-xs text-destructive">
-                                                {errors.assigned_to}
-                                            </p>
-                                        )}
+                                        <FieldError
+                                            id="assigned_to-error"
+                                            message={errors.assigned_to}
+                                        />
                                     </div>
-                                </div>
 
-                                <div className="grid gap-4 sm:grid-cols-3">
-                                    <div className="space-y-1.5">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="estimated_hours">
                                             Horas estimadas (opcional)
                                         </Label>
@@ -343,10 +435,25 @@ export default function RequirementCreate({
                                                     e.target.value,
                                                 )
                                             }
+                                            aria-invalid={Boolean(
+                                                errors.estimated_hours,
+                                            )}
+                                            aria-describedby={
+                                                errors.estimated_hours
+                                                    ? 'estimated_hours-error'
+                                                    : undefined
+                                            }
                                             placeholder="Ej. 16"
                                         />
+                                        <FieldError
+                                            id="estimated_hours-error"
+                                            message={errors.estimated_hours}
+                                        />
                                     </div>
-                                    <div className="space-y-1.5">
+                                </div>
+
+                                <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="start_date">
                                             Fecha de inicio (opcional)
                                         </Label>
@@ -357,9 +464,21 @@ export default function RequirementCreate({
                                             onChange={(e) =>
                                                 setStartDate(e.target.value)
                                             }
+                                            aria-invalid={Boolean(
+                                                errors.start_date,
+                                            )}
+                                            aria-describedby={
+                                                errors.start_date
+                                                    ? 'start_date-error'
+                                                    : undefined
+                                            }
+                                        />
+                                        <FieldError
+                                            id="start_date-error"
+                                            message={errors.start_date}
                                         />
                                     </div>
-                                    <div className="space-y-1.5">
+                                    <div className="min-w-0 space-y-1.5">
                                         <Label htmlFor="due_date">
                                             Fecha límite (opcional)
                                         </Label>
@@ -370,26 +489,33 @@ export default function RequirementCreate({
                                             onChange={(e) =>
                                                 setDueDate(e.target.value)
                                             }
+                                            aria-invalid={Boolean(
+                                                errors.due_date,
+                                            )}
+                                            aria-describedby={
+                                                errors.due_date
+                                                    ? 'due_date-error'
+                                                    : undefined
+                                            }
                                         />
-                                        {errors.due_date && (
-                                            <p className="text-xs text-destructive">
-                                                {errors.due_date}
-                                            </p>
-                                        )}
+                                        <FieldError
+                                            id="due_date-error"
+                                            message={errors.due_date}
+                                        />
                                     </div>
                                 </div>
                             </CardContent>
                         </Card>
                     </div>
 
-                    <div className="space-y-6 lg:col-span-4">
-                        <Card className="rounded-xl border shadow-xs">
-                            <CardHeader className="pb-3">
-                                <CardTitle className="text-base font-semibold text-foreground">
+                    <div className="space-y-6 lg:sticky lg:top-20 lg:col-span-4 lg:self-start">
+                        <Card className="rounded-xl border border-border bg-card shadow-none">
+                            <CardHeader className="border-b border-border-subtle pb-3.5">
+                                <CardTitle className="text-base font-semibold text-ink">
                                     Estado y avance inicial
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-4">
+                            <CardContent className="space-y-4 pt-4">
                                 <div className="flex items-center justify-between text-sm">
                                     <span className="text-muted-foreground">
                                         Estado inicial
@@ -400,34 +526,31 @@ export default function RequirementCreate({
                                     label="Avance inicial"
                                     value={0}
                                 />
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-xs leading-relaxed text-muted-foreground">
                                     El estado y porcentaje iniciales son
                                     asignados automáticamente por el servidor.
                                 </p>
                             </CardContent>
                         </Card>
 
-                        <Card className="rounded-xl border shadow-xs">
-                            <CardHeader className="pb-3">
-                                <CardTitle className="text-base font-semibold text-foreground">
+                        <Card className="rounded-xl border border-border bg-card shadow-none">
+                            <CardHeader className="border-b border-border-subtle pb-3.5">
+                                <CardTitle className="text-base font-semibold text-ink">
                                     Evidencias iniciales (opcional)
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="pt-4">
                                 <EvidenceUploader
                                     items={evidences}
                                     onChange={setEvidences}
-                                    error={
-                                        errors.evidences ||
-                                        errors['evidences.0']
-                                    }
+                                    error={evidenceError}
                                 />
                             </CardContent>
                         </Card>
                     </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
+                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border-subtle pt-4">
                     <Button variant="outline" asChild>
                         <Link href="/requirements">Cancelar</Link>
                     </Button>

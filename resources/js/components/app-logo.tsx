@@ -1,17 +1,20 @@
-import { Layers } from 'lucide-react';
+import AppLogoIcon from '@/components/app-logo-icon';
 
 export default function AppLogo() {
     return (
         <>
-            <div className="flex aspect-square size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-                <Layers className="size-5" />
+            <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-surface-soft text-primary">
+                <AppLogoIcon className="size-5" />
             </div>
-            <div className="ml-1.5 grid flex-1 text-left leading-tight">
-                <span className="truncate text-sm font-semibold text-primary">
+            <div className="ml-1.5 flex min-w-0 flex-1 items-baseline gap-1.5 leading-none">
+                <span
+                    translate="no"
+                    className="truncate text-[0.98rem] font-semibold tracking-[-0.025em] text-ink"
+                >
                     AbyteX
                 </span>
-                <span className="truncate text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
-                    TRACE PLATFORM
+                <span className="truncate text-[0.94rem] font-medium text-brand-secondary">
+                    Trace
                 </span>
             </div>
         </>

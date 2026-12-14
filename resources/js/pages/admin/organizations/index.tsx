@@ -1,14 +1,19 @@
 import { Head, useForm } from '@inertiajs/react';
-import { Building2, Plus } from 'lucide-react';
+import { Briefcase, Building2, Plus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState } from '@/components/shared/empty-state';
-import { PageHeader } from '@/components/shared/page-header';
+import {
+    FieldError,
+    FormErrorSummary,
+} from '@/components/shared/form-feedback';
+import { ModuleHero } from '@/components/shared/module-hero';
 import { SemanticBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -51,34 +56,67 @@ export default function AdminOrganizationsIndex({
         form.post('/organizations', {
             onSuccess: () => {
                 form.reset();
+                form.clearErrors();
                 setOpen(false);
             },
         });
     };
 
+    const providersCount = organizations.data.filter(
+        (o) => o.type === 'provider',
+    ).length;
+    const clientsCount = organizations.data.filter(
+        (o) => o.type === 'client',
+    ).length;
+
     return (
         <>
             <Head title="Organizaciones" />
             <div className="space-y-6">
-                <PageHeader
+                <ModuleHero
                     title="Organizaciones"
-                    description="Empresas proveedoras y clientes registrados en la plataforma."
+                    description="Empresas proveedoras y clientes autorizados para colaborar en proyectos dentro de AbyteX Trace."
                     actions={
                         canCreate ? (
-                            <Dialog open={open} onOpenChange={setOpen}>
+                            <Dialog
+                                open={open}
+                                onOpenChange={(nextOpen) => {
+                                    setOpen(nextOpen);
+                                    if (!nextOpen) {
+                                        form.clearErrors();
+                                    }
+                                }}
+                            >
                                 <DialogTrigger asChild>
-                                    <Button>
-                                        <Plus className="mr-1.5 size-4" />
-                                        Nueva organización
+                                    <Button
+                                        size="sm"
+                                        className="bg-white font-semibold text-[#074559] hover:bg-[#eaf2f5] focus-visible:outline-white"
+                                    >
+                                        <Plus
+                                            className="size-4"
+                                            aria-hidden="true"
+                                        />
+                                        <span>Nueva organización</span>
                                     </Button>
                                 </DialogTrigger>
                                 <DialogContent>
                                     <DialogHeader>
-                                        <DialogTitle>
+                                        <DialogTitle className="text-ink">
                                             Nueva organización
                                         </DialogTitle>
+                                        <DialogDescription>
+                                            Registra una empresa proveedora o
+                                            cliente para asignarla a proyectos y
+                                            cuentas de usuario.
+                                        </DialogDescription>
                                     </DialogHeader>
-                                    <form onSubmit={submit} className="space-y-4">
+                                    <form
+                                        onSubmit={submit}
+                                        className="space-y-4"
+                                    >
+                                        <FormErrorSummary
+                                            errors={form.errors}
+                                        />
                                         <div className="space-y-1.5">
                                             <Label htmlFor="org-name">
                                                 Nombre *
@@ -92,15 +130,23 @@ export default function AdminOrganizationsIndex({
                                                         e.target.value,
                                                     )
                                                 }
+                                                aria-invalid={Boolean(
+                                                    form.errors.name,
+                                                )}
+                                                aria-describedby={
+                                                    form.errors.name
+                                                        ? 'org-name-error'
+                                                        : undefined
+                                                }
+                                                placeholder="Ej. IBR Perú S.A.C."
                                             />
-                                            {form.errors.name && (
-                                                <p className="text-xs text-destructive">
-                                                    {form.errors.name}
-                                                </p>
-                                            )}
+                                            <FieldError
+                                                id="org-name-error"
+                                                message={form.errors.name}
+                                            />
                                         </div>
-                                        <div className="grid grid-cols-2 gap-3">
-                                            <div className="space-y-1.5">
+                                        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                                            <div className="min-w-0 space-y-1.5">
                                                 <Label htmlFor="org-tax">
                                                     RUC / Tax ID
                                                 </Label>
@@ -113,17 +159,42 @@ export default function AdminOrganizationsIndex({
                                                             e.target.value,
                                                         )
                                                     }
+                                                    aria-invalid={Boolean(
+                                                        form.errors.tax_id,
+                                                    )}
+                                                    aria-describedby={
+                                                        form.errors.tax_id
+                                                            ? 'org-tax-error'
+                                                            : undefined
+                                                    }
+                                                    placeholder="Ej. 20123456789"
+                                                />
+                                                <FieldError
+                                                    id="org-tax-error"
+                                                    message={form.errors.tax_id}
                                                 />
                                             </div>
-                                            <div className="space-y-1.5">
-                                                <Label>Tipo *</Label>
+                                            <div className="min-w-0 space-y-1.5">
+                                                <Label htmlFor="org-type">
+                                                    Tipo *
+                                                </Label>
                                                 <Select
                                                     value={form.data.type}
                                                     onValueChange={(v) =>
                                                         form.setData('type', v)
                                                     }
                                                 >
-                                                    <SelectTrigger>
+                                                    <SelectTrigger
+                                                        id="org-type"
+                                                        aria-invalid={Boolean(
+                                                            form.errors.type,
+                                                        )}
+                                                        aria-describedby={
+                                                            form.errors.type
+                                                                ? 'org-type-error'
+                                                                : undefined
+                                                        }
+                                                    >
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
@@ -135,6 +206,10 @@ export default function AdminOrganizationsIndex({
                                                         </SelectItem>
                                                     </SelectContent>
                                                 </Select>
+                                                <FieldError
+                                                    id="org-type-error"
+                                                    message={form.errors.type}
+                                                />
                                             </div>
                                         </div>
                                         <DialogFooter>
@@ -149,7 +224,9 @@ export default function AdminOrganizationsIndex({
                                                 type="submit"
                                                 disabled={form.processing}
                                             >
-                                                Crear
+                                                {form.processing
+                                                    ? 'Creando...'
+                                                    : 'Crear organización'}
                                             </Button>
                                         </DialogFooter>
                                     </form>
@@ -157,6 +234,27 @@ export default function AdminOrganizationsIndex({
                             </Dialog>
                         ) : undefined
                     }
+                    stats={[
+                        {
+                            label: 'Total registradas',
+                            value: organizations.total,
+                            subtext: `${organizations.data.length} en página`,
+                            icon: Building2,
+                        },
+                        {
+                            label: 'Proveedoras',
+                            value: providersCount,
+                            subtext: 'Equipos técnicos',
+                            icon: Briefcase,
+                        },
+                        {
+                            label: 'Clientes',
+                            value: clientsCount,
+                            subtext: 'Empresas cliente',
+                            icon: Users,
+                            tone: 'success',
+                        },
+                    ]}
                 />
 
                 {organizations.data.length === 0 ? (
@@ -166,12 +264,17 @@ export default function AdminOrganizationsIndex({
                         description="Registra empresas proveedoras o clientes para comenzar."
                     />
                 ) : (
-                    <Card className="rounded-xl border shadow-xs">
+                    <Card className="overflow-hidden rounded-xl border border-border bg-card py-0 shadow-none">
                         <CardContent className="p-0">
-                            <div className="overflow-x-auto">
+                            <div
+                                role="region"
+                                aria-label="Listado de organizaciones"
+                                tabIndex={0}
+                                className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-secondary"
+                            >
                                 <table className="w-full text-left text-sm">
                                     <thead>
-                                        <tr className="border-b border-border bg-secondary/60 text-xs font-medium text-muted-foreground">
+                                        <tr className="border-b border-border bg-surface-soft/55 text-xs font-medium text-muted-foreground">
                                             <th className="px-4 py-3">
                                                 Nombre
                                             </th>
@@ -183,22 +286,24 @@ export default function AdminOrganizationsIndex({
                                             <th className="px-4 py-3 text-right">
                                                 Proyectos
                                             </th>
-                                            <th className="px-4 py-3">Estado</th>
+                                            <th className="px-4 py-3">
+                                                Estado
+                                            </th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-border/60">
+                                    <tbody className="divide-y divide-border-subtle">
                                         {organizations.data.map((org) => (
                                             <tr
                                                 key={org.id}
-                                                className="hover:bg-accent/40"
+                                                className="transition-colors duration-150 hover:bg-surface-hover/55"
                                             >
-                                                <td className="px-4 py-3 font-medium text-foreground">
+                                                <td className="px-4 py-3.5 font-medium text-ink">
                                                     {org.name}
                                                 </td>
-                                                <td className="px-4 py-3 text-xs text-muted-foreground tabular-nums">
+                                                <td className="px-4 py-3.5 font-mono text-xs text-muted-foreground tabular-nums">
                                                     {org.tax_id ?? '—'}
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td className="px-4 py-3.5 whitespace-nowrap">
                                                     <SemanticBadge
                                                         label={
                                                             org.type ===
@@ -214,14 +319,14 @@ export default function AdminOrganizationsIndex({
                                                         }
                                                     />
                                                 </td>
-                                                <td className="px-4 py-3 text-right tabular-nums">
+                                                <td className="px-4 py-3.5 text-right font-medium text-ink tabular-nums">
                                                     {org.users_count}
                                                 </td>
-                                                <td className="px-4 py-3 text-right tabular-nums">
+                                                <td className="px-4 py-3.5 text-right font-medium text-ink tabular-nums">
                                                     {org.provided_projects_count +
                                                         org.client_projects_count}
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td className="px-4 py-3.5 whitespace-nowrap">
                                                     <SemanticBadge
                                                         label={
                                                             org.is_active

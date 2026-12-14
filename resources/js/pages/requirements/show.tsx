@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
+    ArrowRight,
     CheckCircle2,
     Download,
     FileText,
@@ -10,8 +11,13 @@ import {
     RotateCcw,
     TrendingUp,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState } from 'react';
-import { PageHeader } from '@/components/shared/page-header';
+import {
+    FieldError,
+    FormErrorSummary,
+} from '@/components/shared/form-feedback';
+import { ModuleHero } from '@/components/shared/module-hero';
 import { ProgressDisplay } from '@/components/shared/progress-display';
 import {
     RequirementPriorityBadge,
@@ -25,6 +31,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -39,11 +46,13 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import {
     formatDateLima,
     formatDateTimeLima,
     formatFileSize,
 } from '@/lib/domain';
+import { cn } from '@/lib/utils';
 import type {
     EvidenceItem,
     RequirementItem,
@@ -86,6 +95,7 @@ export default function RequirementShow({
     const [filter, setFilter] = useState<'all' | 'update' | 'risk'>('all');
     const [closeOpen, setCloseOpen] = useState(false);
     const [reopenOpen, setReopenOpen] = useState(false);
+    const reduceMotion = useReducedMotion() ?? false;
 
     const closeForm = useForm({
         closure_notes: '',
@@ -96,6 +106,9 @@ export default function RequirementShow({
         new_status: 'in_progress',
         new_progress: String(requirement.progress),
     });
+
+    const updatesCount = requirement.updates?.length ?? 0;
+    const risksCount = requirement.risks?.length ?? 0;
 
     const events = useMemo<TimelineEvent[]>(() => {
         const updateEvents: TimelineEvent[] = (requirement.updates ?? []).map(
@@ -135,6 +148,7 @@ export default function RequirementShow({
         closeForm.post(`/requirements/${requirement.id}/close`, {
             onSuccess: () => {
                 closeForm.reset();
+                closeForm.clearErrors();
                 setCloseOpen(false);
             },
         });
@@ -145,44 +159,55 @@ export default function RequirementShow({
         reopenForm.post(`/requirements/${requirement.id}/reopen`, {
             onSuccess: () => {
                 reopenForm.reset();
+                reopenForm.clearErrors();
                 setReopenOpen(false);
             },
         });
     };
 
     const handleRiskStatusChange = (riskId: number, status: RiskStatus) => {
-        router.patch(
-            `/risks/${riskId}`,
-            { status },
-            { preserveScroll: true },
-        );
+        router.patch(`/risks/${riskId}`, { status }, { preserveScroll: true });
     };
 
     const renderEvidenceIcon = (ev: EvidenceItem) => {
         if (ev.type === 'image') {
-            return <ImageIcon className="size-4 text-primary" />;
+            return (
+                <ImageIcon className="size-4 text-primary" aria-hidden="true" />
+            );
         }
         if (ev.type === 'video') {
-            return <Film className="size-4 text-primary" />;
+            return <Film className="size-4 text-primary" aria-hidden="true" />;
         }
-        return <FileText className="size-4 text-primary" />;
+        return <FileText className="size-4 text-primary" aria-hidden="true" />;
     };
+
+    const filterOptions = [
+        {
+            key: 'all' as const,
+            label: 'Toda la actividad',
+            count: updatesCount + risksCount,
+        },
+        { key: 'update' as const, label: 'Avances', count: updatesCount },
+        { key: 'risk' as const, label: 'Riesgos', count: risksCount },
+    ];
+
+    const clampedProgress = Math.max(
+        0,
+        Math.min(100, Math.round(requirement.progress)),
+    );
 
     return (
         <>
             <Head title={`${requirement.code} — ${requirement.title}`} />
             <div className="space-y-6">
-                <PageHeader
+                <ModuleHero
                     title={requirement.title}
                     description={requirement.description}
                     badge={
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Badge
-                                variant="outline"
-                                className="rounded-md bg-accent font-mono text-xs font-semibold text-primary"
-                            >
+                        <>
+                            <span className="inline-flex items-center rounded-md border border-white/20 bg-white/12 px-2 py-0.5 font-mono text-xs font-semibold text-white">
                                 {requirement.code}
-                            </Badge>
+                            </span>
                             <RequirementStatusBadge
                                 status={requirement.status}
                             />
@@ -192,34 +217,49 @@ export default function RequirementShow({
                             {requirement.category && (
                                 <Badge
                                     variant="outline"
-                                    className="rounded-md bg-secondary text-xs text-foreground"
+                                    className="rounded-md border-white/20 bg-white/10 text-xs font-medium text-[#e0f2f7]"
                                 >
                                     {requirement.category.name}
                                 </Badge>
                             )}
-                        </div>
+                        </>
                     }
                     actions={
-                        <div className="flex flex-wrap items-center gap-2">
+                        <>
                             {permissions.canRecordUpdate &&
                                 requirement.status !== 'closed' && (
-                                    <Button asChild>
+                                    <Button
+                                        asChild
+                                        size="sm"
+                                        className="bg-white font-semibold text-[#074559] hover:bg-[#eaf2f5] focus-visible:outline-white"
+                                    >
                                         <Link
                                             href={`/requirements/${requirement.id}/updates/create`}
                                         >
-                                            <Plus className="mr-1.5 size-4" />
-                                            Registrar avance
+                                            <Plus
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
+                                            <span>Registrar avance</span>
                                         </Link>
                                     </Button>
                                 )}
 
                             {permissions.canCreateRisk && (
-                                <Button variant="outline" asChild>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    asChild
+                                    className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/18 hover:text-white focus-visible:outline-white"
+                                >
                                     <Link
                                         href={`/requirements/${requirement.id}/risks/create`}
                                     >
-                                        <AlertTriangle className="mr-1.5 size-4" />
-                                        Agregar riesgo
+                                        <AlertTriangle
+                                            className="size-4"
+                                            aria-hidden="true"
+                                        />
+                                        <span>Agregar riesgo</span>
                                     </Link>
                                 </Button>
                             )}
@@ -228,11 +268,17 @@ export default function RequirementShow({
                                 requirement.status !== 'closed' && (
                                     <Dialog
                                         open={closeOpen}
-                                        onOpenChange={setCloseOpen}
+                                        onOpenChange={(nextOpen) => {
+                                            setCloseOpen(nextOpen);
+                                            if (!nextOpen) {
+                                                closeForm.clearErrors();
+                                            }
+                                        }}
                                     >
                                         <DialogTrigger asChild>
                                             <Button
                                                 variant="outline"
+                                                size="sm"
                                                 disabled={
                                                     requirement.progress < 100
                                                 }
@@ -241,33 +287,40 @@ export default function RequirementShow({
                                                         ? 'Requiere 100% de avance para cerrar'
                                                         : undefined
                                                 }
+                                                className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/18 hover:text-white focus-visible:outline-white disabled:opacity-45"
                                             >
-                                                <CheckCircle2 className="mr-1.5 size-4" />
-                                                Cerrar
+                                                <CheckCircle2
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                <span>Cerrar</span>
                                             </Button>
                                         </DialogTrigger>
                                         <DialogContent>
                                             <DialogHeader>
-                                                <DialogTitle>
+                                                <DialogTitle className="text-ink">
                                                     Cerrar {requirement.code}
                                                 </DialogTitle>
+                                                <DialogDescription>
+                                                    El cierre conservará todo el
+                                                    historial de avances,
+                                                    evidencias y riesgos
+                                                    registrados.
+                                                </DialogDescription>
                                             </DialogHeader>
                                             <form
                                                 onSubmit={handleClose}
                                                 className="space-y-4"
                                             >
-                                                <p className="text-sm text-muted-foreground">
-                                                    El cierre conservará todo el
-                                                    historial de avances,
-                                                    evidencias y riesgos
-                                                    registrados.
-                                                </p>
+                                                <FormErrorSummary
+                                                    errors={closeForm.errors}
+                                                />
                                                 <div className="space-y-1.5">
                                                     <Label htmlFor="closure_notes">
                                                         Notas de cierre
                                                         (opcional)
                                                     </Label>
-                                                    <textarea
+                                                    <Textarea
                                                         id="closure_notes"
                                                         rows={3}
                                                         value={
@@ -280,7 +333,23 @@ export default function RequirementShow({
                                                                 e.target.value,
                                                             )
                                                         }
-                                                        className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
+                                                        aria-invalid={Boolean(
+                                                            closeForm.errors
+                                                                .closure_notes,
+                                                        )}
+                                                        aria-describedby={
+                                                            closeForm.errors
+                                                                .closure_notes
+                                                                ? 'closure_notes-error'
+                                                                : undefined
+                                                        }
+                                                    />
+                                                    <FieldError
+                                                        id="closure_notes-error"
+                                                        message={
+                                                            closeForm.errors
+                                                                .closure_notes
+                                                        }
                                                     />
                                                 </div>
                                                 <DialogFooter>
@@ -299,7 +368,9 @@ export default function RequirementShow({
                                                             closeForm.processing
                                                         }
                                                     >
-                                                        Confirmar cierre
+                                                        {closeForm.processing
+                                                            ? 'Cerrando...'
+                                                            : 'Confirmar cierre'}
                                                     </Button>
                                                 </DialogFooter>
                                             </form>
@@ -311,29 +382,49 @@ export default function RequirementShow({
                                 requirement.status === 'closed' && (
                                     <Dialog
                                         open={reopenOpen}
-                                        onOpenChange={setReopenOpen}
+                                        onOpenChange={(nextOpen) => {
+                                            setReopenOpen(nextOpen);
+                                            if (!nextOpen) {
+                                                reopenForm.clearErrors();
+                                            }
+                                        }}
                                     >
                                         <DialogTrigger asChild>
-                                            <Button variant="outline">
-                                                <RotateCcw className="mr-1.5 size-4" />
-                                                Reabrir
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/18 hover:text-white focus-visible:outline-white"
+                                            >
+                                                <RotateCcw
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                <span>Reabrir</span>
                                             </Button>
                                         </DialogTrigger>
                                         <DialogContent>
                                             <DialogHeader>
-                                                <DialogTitle>
+                                                <DialogTitle className="text-ink">
                                                     Reabrir {requirement.code}
                                                 </DialogTitle>
+                                                <DialogDescription>
+                                                    Registra el motivo de
+                                                    reapertura y define el nuevo
+                                                    estado operativo.
+                                                </DialogDescription>
                                             </DialogHeader>
                                             <form
                                                 onSubmit={handleReopen}
                                                 className="space-y-4"
                                             >
+                                                <FormErrorSummary
+                                                    errors={reopenForm.errors}
+                                                />
                                                 <div className="space-y-1.5">
                                                     <Label htmlFor="reopen_reason">
                                                         Motivo de reapertura *
                                                     </Label>
-                                                    <textarea
+                                                    <Textarea
                                                         id="reopen_reason"
                                                         rows={3}
                                                         required
@@ -347,12 +438,28 @@ export default function RequirementShow({
                                                                 e.target.value,
                                                             )
                                                         }
-                                                        className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
+                                                        aria-invalid={Boolean(
+                                                            reopenForm.errors
+                                                                .reason,
+                                                        )}
+                                                        aria-describedby={
+                                                            reopenForm.errors
+                                                                .reason
+                                                                ? 'reopen_reason-error'
+                                                                : undefined
+                                                        }
+                                                    />
+                                                    <FieldError
+                                                        id="reopen_reason-error"
+                                                        message={
+                                                            reopenForm.errors
+                                                                .reason
+                                                        }
                                                     />
                                                 </div>
-                                                <div className="grid grid-cols-2 gap-3">
-                                                    <div className="space-y-1.5">
-                                                        <Label>
+                                                <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                                                    <div className="min-w-0 space-y-1.5">
+                                                        <Label htmlFor="reopen_status">
                                                             Nuevo estado
                                                         </Label>
                                                         <Select
@@ -369,7 +476,21 @@ export default function RequirementShow({
                                                                 )
                                                             }
                                                         >
-                                                            <SelectTrigger>
+                                                            <SelectTrigger
+                                                                id="reopen_status"
+                                                                aria-invalid={Boolean(
+                                                                    reopenForm
+                                                                        .errors
+                                                                        .new_status,
+                                                                )}
+                                                                aria-describedby={
+                                                                    reopenForm
+                                                                        .errors
+                                                                        .new_status
+                                                                        ? 'reopen_status-error'
+                                                                        : undefined
+                                                                }
+                                                            >
                                                                 <SelectValue />
                                                             </SelectTrigger>
                                                             <SelectContent>
@@ -390,8 +511,16 @@ export default function RequirementShow({
                                                                 </SelectItem>
                                                             </SelectContent>
                                                         </Select>
+                                                        <FieldError
+                                                            id="reopen_status-error"
+                                                            message={
+                                                                reopenForm
+                                                                    .errors
+                                                                    .new_status
+                                                            }
+                                                        />
                                                     </div>
-                                                    <div className="space-y-1.5">
+                                                    <div className="min-w-0 space-y-1.5">
                                                         <Label htmlFor="reopen_progress">
                                                             Avance (%)
                                                         </Label>
@@ -410,6 +539,26 @@ export default function RequirementShow({
                                                                     e.target
                                                                         .value,
                                                                 )
+                                                            }
+                                                            aria-invalid={Boolean(
+                                                                reopenForm
+                                                                    .errors
+                                                                    .new_progress,
+                                                            )}
+                                                            aria-describedby={
+                                                                reopenForm
+                                                                    .errors
+                                                                    .new_progress
+                                                                    ? 'reopen_progress-error'
+                                                                    : undefined
+                                                            }
+                                                        />
+                                                        <FieldError
+                                                            id="reopen_progress-error"
+                                                            message={
+                                                                reopenForm
+                                                                    .errors
+                                                                    .new_progress
                                                             }
                                                         />
                                                     </div>
@@ -430,67 +579,194 @@ export default function RequirementShow({
                                                             reopenForm.processing
                                                         }
                                                     >
-                                                        Confirmar reapertura
+                                                        {reopenForm.processing
+                                                            ? 'Reabriendo...'
+                                                            : 'Confirmar reapertura'}
                                                     </Button>
                                                 </DialogFooter>
                                             </form>
                                         </DialogContent>
                                     </Dialog>
                                 )}
+                        </>
+                    }
+                    aside={
+                        <div className="flex flex-col items-center gap-4 sm:flex-row lg:justify-end">
+                            <div
+                                role="progressbar"
+                                aria-label="Avance funcional del requerimiento"
+                                aria-valuenow={clampedProgress}
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                className="relative flex size-[108px] shrink-0 items-center justify-center"
+                            >
+                                <svg
+                                    viewBox="0 0 108 108"
+                                    className="size-[108px] -rotate-90"
+                                    aria-hidden="true"
+                                >
+                                    <circle
+                                        cx="54"
+                                        cy="54"
+                                        r="45"
+                                        fill="none"
+                                        stroke="rgba(255,255,255,0.16)"
+                                        strokeWidth="9"
+                                    />
+                                    <motion.circle
+                                        cx="54"
+                                        cy="54"
+                                        r="45"
+                                        fill="none"
+                                        stroke={
+                                            clampedProgress === 100
+                                                ? '#a7f3d0'
+                                                : '#67d5ec'
+                                        }
+                                        strokeWidth="9"
+                                        strokeLinecap="round"
+                                        initial={
+                                            reduceMotion
+                                                ? false
+                                                : { pathLength: 0 }
+                                        }
+                                        animate={{
+                                            pathLength: clampedProgress / 100,
+                                        }}
+                                        transition={{
+                                            duration: 0.65,
+                                            ease: [0.22, 1, 0.36, 1],
+                                        }}
+                                    />
+                                </svg>
+                                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                    <span className="text-xl leading-none font-bold text-white tabular-nums">
+                                        {clampedProgress}%
+                                    </span>
+                                    <span className="mt-1 text-[11px] font-medium text-[#cbe7f0]">
+                                        Avance
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="grid w-full flex-1 grid-cols-2 gap-3 sm:max-w-xs">
+                                <div className="rounded-xl border border-white/15 bg-white/[0.08] p-3.5">
+                                    <p className="text-xs font-medium text-[#cbe7f0]">
+                                        Avances
+                                    </p>
+                                    <p className="mt-1.5 text-2xl leading-none font-semibold text-white tabular-nums">
+                                        {updatesCount}
+                                    </p>
+                                </div>
+                                <div className="rounded-xl border border-white/15 bg-white/[0.08] p-3.5">
+                                    <p className="text-xs font-medium text-[#cbe7f0]">
+                                        Riesgos activos
+                                    </p>
+                                    <p
+                                        className={cn(
+                                            'mt-1.5 text-2xl leading-none font-semibold tabular-nums',
+                                            openRisks.length > 0
+                                                ? 'text-[#fde68a]'
+                                                : 'text-white',
+                                        )}
+                                    >
+                                        {openRisks.length}
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     }
                 />
 
                 <div className="grid gap-6 lg:grid-cols-12">
-                    <Card className="rounded-xl border shadow-xs lg:col-span-8">
-                        <CardHeader className="flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
-                            <CardTitle className="text-base font-semibold text-foreground">
-                                Línea de tiempo
-                            </CardTitle>
-                            <div className="flex flex-wrap gap-1.5">
-                                {(
-                                    [
-                                        ['all', 'Toda la actividad'],
-                                        ['update', 'Avances'],
-                                        ['risk', 'Riesgos'],
-                                    ] as const
-                                ).map(([key, label]) => (
-                                    <button
-                                        key={key}
-                                        type="button"
-                                        onClick={() => setFilter(key)}
-                                        className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                                            filter === key
-                                                ? 'bg-primary text-primary-foreground'
-                                                : 'bg-secondary text-foreground hover:bg-accent hover:text-primary'
-                                        }`}
-                                    >
-                                        {label}
-                                    </button>
-                                ))}
+                    <Card className="gap-0 overflow-hidden rounded-xl border border-border bg-card py-0 shadow-none lg:col-span-8">
+                        <CardHeader className="flex flex-col gap-3 border-b border-border-subtle bg-surface-soft/55 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <CardTitle className="text-base font-semibold text-ink">
+                                    Línea de tiempo
+                                </CardTitle>
+                                <p className="mt-0.5 text-xs text-muted-foreground">
+                                    Historial cronológico inmutable de avances,
+                                    evidencias y riesgos.
+                                </p>
+                            </div>
+                            <div
+                                role="group"
+                                aria-label="Filtrar eventos de la línea de tiempo"
+                                className="inline-flex flex-wrap gap-1 rounded-lg border border-border-subtle bg-card p-1"
+                            >
+                                {filterOptions.map((opt) => {
+                                    const active = filter === opt.key;
+                                    return (
+                                        <button
+                                            key={opt.key}
+                                            type="button"
+                                            aria-pressed={active}
+                                            onClick={() => setFilter(opt.key)}
+                                            className={cn(
+                                                'relative inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary',
+                                                active
+                                                    ? 'text-primary-foreground'
+                                                    : 'text-foreground hover:bg-surface-hover hover:text-primary',
+                                            )}
+                                        >
+                                            {active && (
+                                                <motion.span
+                                                    layoutId="req-timeline-filter-pill"
+                                                    transition={{
+                                                        type: 'spring',
+                                                        duration: 0.3,
+                                                        bounce: 0,
+                                                    }}
+                                                    aria-hidden="true"
+                                                    className="absolute inset-0 rounded-md bg-primary"
+                                                />
+                                            )}
+                                            <span className="relative z-10">
+                                                {opt.label}
+                                            </span>
+                                            <span
+                                                className={cn(
+                                                    'relative z-10 tabular-nums',
+                                                    active
+                                                        ? 'text-primary-foreground/85'
+                                                        : 'text-muted-foreground',
+                                                )}
+                                            >
+                                                ({opt.count})
+                                            </span>
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </CardHeader>
 
                         <CardContent className="p-5">
                             {events.length === 0 ? (
-                                <p className="py-8 text-center text-sm text-muted-foreground">
+                                <p className="py-10 text-center text-sm text-muted-foreground">
                                     No hay eventos registrados para este filtro.
                                 </p>
                             ) : (
-                                <div className="relative space-y-5 before:absolute before:top-2 before:bottom-2 before:left-3 before:w-px before:bg-border">
+                                <div className="relative space-y-4 before:absolute before:top-3 before:bottom-3 before:left-3.5 before:w-px before:bg-border">
                                     {events.map((event) =>
                                         event.kind === 'update' ? (
-                                            <div
+                                            <article
                                                 key={event.id}
-                                                className="relative pl-9"
+                                                className="relative pl-10"
                                             >
-                                                <span className="absolute top-1.5 left-1.5 flex size-3.5 items-center justify-center rounded-full border-2 border-card bg-primary" />
-                                                <div className="space-y-2.5 rounded-xl border border-border/80 bg-card p-4">
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="absolute top-4 left-2 flex size-3.5 items-center justify-center rounded-full border-2 border-card bg-primary"
+                                                />
+                                                <div className="space-y-3 rounded-lg border border-border-subtle bg-surface-soft/45 p-4">
                                                     <div className="flex flex-wrap items-start justify-between gap-2">
-                                                        <div>
+                                                        <div className="min-w-0 flex-1">
                                                             <div className="flex items-center gap-2">
-                                                                <TrendingUp className="size-4 text-primary" />
-                                                                <h3 className="text-sm font-semibold text-foreground">
+                                                                <TrendingUp
+                                                                    className="size-4 shrink-0 text-primary"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                <h3 className="text-sm font-semibold text-ink">
                                                                     {
                                                                         event
                                                                             .data
@@ -498,7 +774,7 @@ export default function RequirementShow({
                                                                     }
                                                                 </h3>
                                                             </div>
-                                                            <p className="mt-0.5 text-xs text-muted-foreground">
+                                                            <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
                                                                 {event.data.user
                                                                     ?.name ??
                                                                     'Sistema'}{' '}
@@ -509,17 +785,27 @@ export default function RequirementShow({
                                                             </p>
                                                         </div>
                                                         <div className="flex flex-wrap items-center gap-1.5">
-                                                            <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-primary tabular-nums">
-                                                                {
-                                                                    event.data
-                                                                        .previous_progress
-                                                                }
-                                                                % →{' '}
-                                                                {
-                                                                    event.data
-                                                                        .new_progress
-                                                                }
-                                                                %
+                                                            <span className="inline-flex items-center gap-1 rounded-md border border-status-info-border bg-status-info-bg px-2 py-0.5 text-xs font-semibold text-primary tabular-nums">
+                                                                <span>
+                                                                    {
+                                                                        event
+                                                                            .data
+                                                                            .previous_progress
+                                                                    }
+                                                                    %
+                                                                </span>
+                                                                <ArrowRight
+                                                                    className="size-3"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                <span>
+                                                                    {
+                                                                        event
+                                                                            .data
+                                                                            .new_progress
+                                                                    }
+                                                                    %
+                                                                </span>
                                                             </span>
                                                             <RequirementStatusBadge
                                                                 status={
@@ -529,15 +815,15 @@ export default function RequirementShow({
                                                             />
                                                         </div>
                                                     </div>
-                                                    <p className="text-sm leading-relaxed text-foreground">
+                                                    <p className="max-w-[68ch] text-sm leading-[1.55] text-foreground">
                                                         {event.data.description}
                                                     </p>
                                                     {(
                                                         event.data.evidences ??
                                                         []
                                                     ).length > 0 && (
-                                                        <div className="space-y-1.5 border-t border-border/60 pt-2.5">
-                                                            <p className="text-xs font-medium text-muted-foreground">
+                                                        <div className="space-y-2 border-t border-border-subtle pt-3">
+                                                            <p className="text-xs font-medium text-muted-foreground tabular-nums">
                                                                 Evidencias
                                                                 adjuntas (
                                                                 {
@@ -555,26 +841,40 @@ export default function RequirementShow({
                                                                                 ev.id
                                                                             }
                                                                             href={`/evidences/${ev.id}/download`}
-                                                                            className="flex items-center justify-between gap-2 rounded-lg border border-border bg-secondary/50 px-3 py-2 text-xs transition-colors hover:bg-accent/60"
+                                                                            aria-label={`Descargar ${ev.original_name}`}
+                                                                            className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs transition-colors duration-150 hover:border-primary/45 hover:bg-surface-hover/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary"
                                                                         >
-                                                                            <div className="flex min-w-0 items-center gap-2">
-                                                                                {renderEvidenceIcon(
-                                                                                    ev,
-                                                                                )}
+                                                                            <div className="flex min-w-0 items-center gap-2.5">
+                                                                                <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-surface-soft">
+                                                                                    {renderEvidenceIcon(
+                                                                                        ev,
+                                                                                    )}
+                                                                                </div>
                                                                                 <div className="min-w-0">
-                                                                                    <p className="truncate font-medium text-foreground">
+                                                                                    <p
+                                                                                        className="truncate font-medium text-ink"
+                                                                                        title={
+                                                                                            ev.original_name
+                                                                                        }
+                                                                                    >
                                                                                         {
                                                                                             ev.original_name
                                                                                         }
                                                                                     </p>
-                                                                                    <p className="text-[11px] text-muted-foreground">
+                                                                                    <p className="text-[11px] text-muted-foreground tabular-nums">
                                                                                         {formatFileSize(
                                                                                             ev.file_size,
                                                                                         )}
+                                                                                        {ev.description
+                                                                                            ? ` · ${ev.description}`
+                                                                                            : ''}
                                                                                     </p>
                                                                                 </div>
                                                                             </div>
-                                                                            <Download className="size-3.5 shrink-0 text-primary" />
+                                                                            <Download
+                                                                                className="size-3.5 shrink-0 text-primary"
+                                                                                aria-hidden="true"
+                                                                            />
                                                                         </a>
                                                                     ),
                                                                 )}
@@ -582,19 +882,25 @@ export default function RequirementShow({
                                                         </div>
                                                     )}
                                                 </div>
-                                            </div>
+                                            </article>
                                         ) : (
-                                            <div
+                                            <article
                                                 key={event.id}
-                                                className="relative pl-9"
+                                                className="relative pl-10"
                                             >
-                                                <span className="absolute top-1.5 left-1.5 flex size-3.5 items-center justify-center rounded-full border-2 border-card bg-[#92400e]" />
-                                                <div className="space-y-2 rounded-xl border border-border/80 bg-card p-4">
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="absolute top-4 left-2 flex size-3.5 items-center justify-center rounded-full border-2 border-card bg-status-warning-fg"
+                                                />
+                                                <div className="space-y-3 rounded-lg border border-status-warning-border/80 bg-surface-soft/55 p-4">
                                                     <div className="flex flex-wrap items-start justify-between gap-2">
-                                                        <div>
+                                                        <div className="min-w-0 flex-1">
                                                             <div className="flex items-center gap-2">
-                                                                <AlertTriangle className="size-4 text-[#92400e]" />
-                                                                <h3 className="text-sm font-semibold text-foreground">
+                                                                <AlertTriangle
+                                                                    className="size-4 shrink-0 text-status-warning-fg"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                <h3 className="text-sm font-semibold text-ink">
                                                                     Riesgo:{' '}
                                                                     {
                                                                         event
@@ -603,7 +909,7 @@ export default function RequirementShow({
                                                                     }
                                                                 </h3>
                                                             </div>
-                                                            <p className="mt-0.5 text-xs text-muted-foreground">
+                                                            <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
                                                                 Reportado por{' '}
                                                                 {event.data
                                                                     .reporter
@@ -634,13 +940,13 @@ export default function RequirementShow({
                                                             />
                                                         </div>
                                                     </div>
-                                                    <p className="text-sm text-foreground">
+                                                    <p className="max-w-[68ch] text-sm leading-[1.55] text-foreground">
                                                         {event.data.description}
                                                     </p>
                                                     {event.data
                                                         .mitigation_plan && (
-                                                        <p className="rounded-lg bg-secondary/60 px-3 py-2 text-xs text-foreground">
-                                                            <strong>
+                                                        <div className="rounded-lg border border-border-subtle bg-card px-3 py-2 text-xs leading-relaxed text-foreground">
+                                                            <strong className="font-semibold text-ink">
                                                                 Plan de
                                                                 mitigación:
                                                             </strong>{' '}
@@ -648,10 +954,10 @@ export default function RequirementShow({
                                                                 event.data
                                                                     .mitigation_plan
                                                             }
-                                                        </p>
+                                                        </div>
                                                     )}
                                                     {permissions.canCreateRisk && (
-                                                        <div className="flex items-center justify-end gap-2 pt-1">
+                                                        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                                                             <span className="text-xs text-muted-foreground">
                                                                 Estado del
                                                                 riesgo:
@@ -672,7 +978,10 @@ export default function RequirementShow({
                                                                     )
                                                                 }
                                                             >
-                                                                <SelectTrigger className="h-8 w-40 text-xs">
+                                                                <SelectTrigger
+                                                                    aria-label={`Cambiar estado del riesgo ${event.data.title}`}
+                                                                    className="h-8 w-44 bg-card text-xs"
+                                                                >
                                                                     <SelectValue />
                                                                 </SelectTrigger>
                                                                 <SelectContent>
@@ -694,7 +1003,7 @@ export default function RequirementShow({
                                                         </div>
                                                     )}
                                                 </div>
-                                            </div>
+                                            </article>
                                         ),
                                     )}
                                 </div>
@@ -702,88 +1011,69 @@ export default function RequirementShow({
                         </CardContent>
                     </Card>
 
-                    <div className="space-y-6 lg:col-span-4">
-                        <Card className="rounded-xl border shadow-xs">
-                            <CardHeader className="pb-3">
-                                <CardTitle className="text-base font-semibold text-foreground">
-                                    Estado actual
+                    <aside className="space-y-6 lg:sticky lg:top-20 lg:col-span-4 lg:self-start">
+                        <Card className="gap-0 overflow-hidden rounded-xl border border-border bg-card py-0 shadow-none">
+                            <CardHeader className="border-b border-border-subtle px-5 py-4">
+                                <CardTitle className="text-base font-semibold text-ink">
+                                    Ficha técnica
                                 </CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-4">
+                            <CardContent className="space-y-5 p-5">
                                 <ProgressDisplay
                                     label="Avance funcional"
                                     value={requirement.progress}
                                 />
 
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="rounded-lg border border-border/60 bg-secondary/40 p-3 text-center">
-                                        <p className="text-lg font-semibold text-foreground tabular-nums">
-                                            {requirement.updates?.length ?? 0}
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            Avances
-                                        </p>
-                                    </div>
-                                    <div className="rounded-lg border border-border/60 bg-secondary/40 p-3 text-center">
-                                        <p className="text-lg font-semibold text-foreground tabular-nums">
-                                            {openRisks.length}
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            Riesgos activos
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-2 border-t border-border/60 pt-3 text-xs">
-                                    <div className="flex justify-between gap-2">
-                                        <span className="text-muted-foreground">
+                                <dl className="space-y-2.5 border-t border-border-subtle pt-4 text-xs">
+                                    <div className="flex justify-between gap-3">
+                                        <dt className="text-muted-foreground">
                                             Proyecto
-                                        </span>
-                                        <span className="font-medium text-foreground">
+                                        </dt>
+                                        <dd className="font-mono font-medium text-primary">
                                             {requirement.project?.code ?? '—'}
-                                        </span>
+                                        </dd>
                                     </div>
-                                    <div className="flex justify-between gap-2">
-                                        <span className="text-muted-foreground">
+                                    <div className="flex justify-between gap-3">
+                                        <dt className="text-muted-foreground">
                                             Responsable
-                                        </span>
-                                        <span className="font-medium text-foreground">
+                                        </dt>
+                                        <dd className="text-right font-medium text-ink">
                                             {requirement.assignee?.name ??
                                                 'Sin asignar'}
-                                        </span>
+                                        </dd>
                                     </div>
-                                    <div className="flex justify-between gap-2">
-                                        <span className="text-muted-foreground">
+                                    <div className="flex justify-between gap-3">
+                                        <dt className="text-muted-foreground">
                                             Solicitado por
-                                        </span>
-                                        <span className="font-medium text-foreground">
+                                        </dt>
+                                        <dd className="text-right font-medium text-ink">
                                             {requirement.creator?.name ?? '—'}
-                                        </span>
+                                        </dd>
                                     </div>
-                                    <div className="flex justify-between gap-2">
-                                        <span className="text-muted-foreground">
+                                    <div className="flex justify-between gap-3">
+                                        <dt className="text-muted-foreground">
                                             Fecha de creación
-                                        </span>
-                                        <span className="font-medium text-foreground">
+                                        </dt>
+                                        <dd className="font-medium text-ink tabular-nums">
                                             {formatDateLima(
                                                 requirement.created_at,
                                             )}
-                                        </span>
+                                        </dd>
                                     </div>
-                                    <div className="flex justify-between gap-2">
-                                        <span className="text-muted-foreground">
+                                    <div className="flex justify-between gap-3">
+                                        <dt className="text-muted-foreground">
                                             Fecha límite
-                                        </span>
-                                        <span className="font-medium text-foreground">
+                                        </dt>
+                                        <dd className="font-medium text-ink tabular-nums">
                                             {formatDateLima(
                                                 requirement.due_date,
                                             )}
-                                        </span>
+                                        </dd>
                                     </div>
-                                </div>
+                                </dl>
 
                                 {requirement.acceptance_criteria && (
-                                    <div className="space-y-1 border-t border-border/60 pt-3">
+                                    <div className="space-y-1.5 border-t border-border-subtle pt-4">
                                         <p className="text-xs font-medium text-muted-foreground">
                                             Criterios de aceptación
                                         </p>
@@ -793,22 +1083,33 @@ export default function RequirementShow({
                                     </div>
                                 )}
 
+                                {permissions.canClose &&
+                                    requirement.status !== 'closed' &&
+                                    requirement.progress < 100 && (
+                                        <p className="rounded-lg border border-border-subtle bg-surface-soft px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                                            El cierre se habilita al alcanzar el
+                                            100% de avance funcional.
+                                        </p>
+                                    )}
+
                                 {requirement.closed_at && (
-                                    <div className="space-y-1 rounded-lg bg-[#dcfce7]/60 p-3 text-xs text-[#166534]">
-                                        <p className="font-semibold">
+                                    <div className="space-y-1 rounded-lg border border-status-success-border bg-status-success-bg p-3 text-xs text-status-success-fg">
+                                        <p className="font-semibold tabular-nums">
                                             Cerrado el{' '}
                                             {formatDateTimeLima(
                                                 requirement.closed_at,
                                             )}
                                         </p>
                                         {requirement.closure_notes && (
-                                            <p>{requirement.closure_notes}</p>
+                                            <p className="leading-relaxed">
+                                                {requirement.closure_notes}
+                                            </p>
                                         )}
                                     </div>
                                 )}
                             </CardContent>
                         </Card>
-                    </div>
+                    </aside>
                 </div>
             </div>
         </>

@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
-import { PageHeader } from '@/components/shared/page-header';
+import { CheckCircle2, ClipboardList, Tag } from 'lucide-react';
+import { ModuleHero } from '@/components/shared/module-hero';
 import { SemanticBadge } from '@/components/shared/status-badge';
 import { Card, CardContent } from '@/components/ui/card';
 import type { RequirementCategoryItem } from '@/types/domain';
@@ -11,20 +12,53 @@ export default function AdminCategoriesIndex({
 }: {
     categories: CategoryRow[];
 }) {
+    const activeCount = categories.filter((c) => c.is_active).length;
+    const totalRequirements = categories.reduce(
+        (acc, c) => acc + c.requirements_count,
+        0,
+    );
+
     return (
         <>
             <Head title="Categorías" />
             <div className="space-y-6">
-                <PageHeader
+                <ModuleHero
                     title="Categorías de requerimientos"
-                    description="Catálogo estándar de clasificación de requerimientos."
+                    description="Catálogo estándar para clasificar los requerimientos funcionales, técnicos y operativos."
+                    stats={[
+                        {
+                            label: 'Categorías activas',
+                            value: activeCount,
+                            subtext: `De ${categories.length} registradas`,
+                            icon: CheckCircle2,
+                            tone: 'success',
+                        },
+                        {
+                            label: 'Clasificados',
+                            value: totalRequirements,
+                            subtext: 'Requerimientos totales',
+                            icon: ClipboardList,
+                        },
+                        {
+                            label: 'Catálogo',
+                            value: categories.length,
+                            subtext: 'Tipos disponibles',
+                            icon: Tag,
+                        },
+                    ]}
                 />
-                <Card className="rounded-xl border shadow-xs">
+
+                <Card className="overflow-hidden rounded-xl border border-border bg-card py-0 shadow-none">
                     <CardContent className="p-0">
-                        <div className="overflow-x-auto">
+                        <div
+                            role="region"
+                            aria-label="Catálogo de categorías de requerimientos"
+                            tabIndex={0}
+                            className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-secondary"
+                        >
                             <table className="w-full text-left text-sm">
                                 <thead>
-                                    <tr className="border-b border-border bg-secondary/60 text-xs font-medium text-muted-foreground">
+                                    <tr className="border-b border-border bg-surface-soft/55 text-xs font-medium text-muted-foreground">
                                         <th className="px-4 py-3">Categoría</th>
                                         <th className="px-4 py-3">
                                             Descripción
@@ -35,16 +69,17 @@ export default function AdminCategoriesIndex({
                                         <th className="px-4 py-3">Estado</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-border/60">
+                                <tbody className="divide-y divide-border-subtle">
                                     {categories.map((cat) => (
                                         <tr
                                             key={cat.id}
-                                            className="hover:bg-accent/40"
+                                            className="transition-colors duration-150 hover:bg-surface-hover/55"
                                         >
-                                            <td className="px-4 py-3">
-                                                <div className="flex items-center gap-2 font-medium text-foreground">
+                                            <td className="px-4 py-3.5">
+                                                <div className="flex items-center gap-2.5 font-medium text-ink">
                                                     <span
-                                                        className="inline-block size-3 rounded-full border border-border"
+                                                        aria-hidden="true"
+                                                        className="inline-block size-3.5 shrink-0 rounded-full border border-black/10 ring-2 ring-surface-soft dark:border-white/15"
                                                         style={{
                                                             backgroundColor:
                                                                 cat.color ??
@@ -54,13 +89,13 @@ export default function AdminCategoriesIndex({
                                                     <span>{cat.name}</span>
                                                 </div>
                                             </td>
-                                            <td className="px-4 py-3 text-xs text-muted-foreground">
+                                            <td className="px-4 py-3.5 text-xs text-muted-foreground">
                                                 {cat.description ?? '—'}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                                            <td className="px-4 py-3.5 text-right font-semibold text-ink tabular-nums">
                                                 {cat.requirements_count}
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td className="px-4 py-3.5 whitespace-nowrap">
                                                 <SemanticBadge
                                                     label={
                                                         cat.is_active

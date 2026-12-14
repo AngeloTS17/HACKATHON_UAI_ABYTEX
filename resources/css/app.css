@@ -20,6 +20,7 @@
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
+    --color-ink: var(--ink);
 
     --color-card: var(--card);
     --color-card-foreground: var(--card-foreground);
@@ -28,7 +29,12 @@
     --color-popover-foreground: var(--popover-foreground);
 
     --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
     --color-primary-foreground: var(--primary-foreground);
+    --color-brand-secondary: var(--brand-secondary);
+
+    --color-surface-soft: var(--surface-soft);
+    --color-surface-hover: var(--surface-hover);
 
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
@@ -43,8 +49,33 @@
     --color-destructive-foreground: var(--destructive-foreground);
 
     --color-border: var(--border);
+    --color-border-subtle: var(--border-subtle);
     --color-input: var(--input);
     --color-ring: var(--ring);
+
+    --color-status-neutral-bg: var(--status-neutral-bg);
+    --color-status-neutral-fg: var(--status-neutral-fg);
+    --color-status-neutral-border: var(--status-neutral-border);
+
+    --color-status-info-bg: var(--status-info-bg);
+    --color-status-info-fg: var(--status-info-fg);
+    --color-status-info-border: var(--status-info-border);
+
+    --color-status-success-bg: var(--status-success-bg);
+    --color-status-success-fg: var(--status-success-fg);
+    --color-status-success-border: var(--status-success-border);
+
+    --color-status-warning-bg: var(--status-warning-bg);
+    --color-status-warning-fg: var(--status-warning-fg);
+    --color-status-warning-border: var(--status-warning-border);
+
+    --color-status-error-bg: var(--status-error-bg);
+    --color-status-error-fg: var(--status-error-fg);
+    --color-status-error-border: var(--status-error-border);
+
+    --color-status-merge-bg: var(--status-merge-bg);
+    --color-status-merge-fg: var(--status-merge-fg);
+    --color-status-merge-border: var(--status-merge-border);
 
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
@@ -63,82 +94,166 @@
 }
 
 :root {
-    --background: #f8fafc;
-    --foreground: #475569;
+    --background: #f4f8fa;
+    --foreground: #334155;
+    --ink: #0f2733;
     --card: #ffffff;
-    --card-foreground: #475569;
+    --card-foreground: #334155;
     --popover: #ffffff;
-    --popover-foreground: #475569;
+    --popover-foreground: #334155;
     --primary: #074559;
+    --primary-hover: #053647;
     --primary-foreground: #ffffff;
-    --secondary: #f1f5f9;
-    --secondary-foreground: #475569;
-    --muted: #f1f5f9;
-    --muted-foreground: #475569;
-    --accent: #e8f2f4;
+    --brand-secondary: #0d7490;
+    --surface-soft: #f4f8fa;
+    --surface-hover: #eaf2f5;
+    --secondary: #eef4f7;
+    --secondary-foreground: #334155;
+    --muted: #eef4f7;
+    --muted-foreground: #526576;
+    --accent: #eaf2f5;
     --accent-foreground: #074559;
-    --destructive: #b91c1c;
+    --destructive: #b42335;
     --destructive-foreground: #ffffff;
-    --border: #cbd5e1;
-    --input: #cbd5e1;
-    --ring: #074559;
+    --border: #cfdae1;
+    --border-subtle: #dbe4e9;
+    --input: #cfdae1;
+    --ring: #0d7490;
+
+    --status-neutral-bg: #f1f5f9;
+    --status-neutral-fg: #475569;
+    --status-neutral-border: #d5e0e7;
+
+    --status-info-bg: #e8f3f6;
+    --status-info-fg: #074559;
+    --status-info-border: #bdd8e1;
+
+    --status-success-bg: #e8f7ee;
+    --status-success-fg: #14532d;
+    --status-success-border: #b6e3c8;
+
+    --status-warning-bg: #fef5e3;
+    --status-warning-fg: #8a4b08;
+    --status-warning-border: #f5d89e;
+
+    --status-error-bg: #fdecef;
+    --status-error-fg: #9f1c2d;
+    --status-error-border: #f5c2ca;
+
+    --status-merge-bg: #efeafd;
+    --status-merge-fg: #5b21b6;
+    --status-merge-border: #d6c8fb;
+
     --chart-1: #074559;
-    --chart-2: #0f766e;
-    --chart-3: #166534;
-    --chart-4: #92400e;
-    --chart-5: #b91c1c;
-    --radius: 0.5rem;
+    --chart-2: #0d7490;
+    --chart-3: #14532d;
+    --chart-4: #8a4b08;
+    --chart-5: #b42335;
+    --radius: 0.625rem;
     --sidebar: #ffffff;
-    --sidebar-foreground: #475569;
+    --sidebar-foreground: #334155;
     --sidebar-primary: #074559;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e8f2f4;
+    --sidebar-accent: #eaf2f5;
     --sidebar-accent-foreground: #074559;
-    --sidebar-border: #e2e8f0;
-    --sidebar-ring: #074559;
+    --sidebar-border: #cfdae1;
+    --sidebar-ring: #0d7490;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: #0b171d;
+    --foreground: #cbd8e0;
+    --ink: #f1f7fa;
+    --card: #11222b;
+    --card-foreground: #cbd8e0;
+    --popover: #11222b;
+    --popover-foreground: #cbd8e0;
+    --primary: #38a3be;
+    --primary-hover: #53b7cf;
+    --primary-foreground: #061b22;
+    --brand-secondary: #56b9d1;
+    --surface-soft: #162b36;
+    --surface-hover: #1b3441;
+    --secondary: #162b36;
+    --secondary-foreground: #cbd8e0;
+    --muted: #162b36;
+    --muted-foreground: #94aab8;
+    --accent: #18323f;
+    --accent-foreground: #bfe8f3;
+    --destructive: #d94a5a;
+    --destructive-foreground: #ffffff;
+    --border: #243e4c;
+    --border-subtle: #1b313d;
+    --input: #2b4757;
+    --ring: #56b9d1;
+
+    --status-neutral-bg: #1a2d37;
+    --status-neutral-fg: #c2d1db;
+    --status-neutral-border: #2d4654;
+
+    --status-info-bg: #13313d;
+    --status-info-fg: #8fd7ea;
+    --status-info-border: #1e4b5c;
+
+    --status-success-bg: #122d22;
+    --status-success-fg: #8ee0b0;
+    --status-success-border: #1e4c39;
+
+    --status-warning-bg: #312512;
+    --status-warning-fg: #f7cd84;
+    --status-warning-border: #523d1c;
+
+    --status-error-bg: #35181e;
+    --status-error-fg: #f7a8b3;
+    --status-error-border: #5a2731;
+
+    --status-merge-bg: #261d3a;
+    --status-merge-fg: #c8b5fa;
+    --status-merge-border: #3f2f62;
+
+    --chart-1: #38a3be;
+    --chart-2: #56b9d1;
+    --chart-3: #8ee0b0;
+    --chart-4: #f7cd84;
+    --chart-5: #f7a8b3;
+    --sidebar: #0e1c24;
+    --sidebar-foreground: #cbd8e0;
+    --sidebar-primary: #38a3be;
+    --sidebar-primary-foreground: #061b22;
+    --sidebar-accent: #18323f;
+    --sidebar-accent-foreground: #bfe8f3;
+    --sidebar-border: #243e4c;
+    --sidebar-ring: #56b9d1;
 }
 
 @layer base {
+    html {
+        scroll-padding-top: 4rem;
+    }
+
     * {
         @apply border-border outline-ring/50;
     }
 
     body {
         @apply bg-background text-foreground;
+        caret-color: var(--primary);
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
     }
 }

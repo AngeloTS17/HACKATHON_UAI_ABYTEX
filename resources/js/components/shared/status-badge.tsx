@@ -5,6 +5,7 @@ import {
     REQUIREMENT_STATUS_MAP,
     RISK_STATUS_MAP,
     SEMANTIC_BADGE_CLASSES,
+    SEMANTIC_DOT_CLASSES,
     getRiskSeverity,
     type SemanticVariant,
 } from '@/lib/domain';
@@ -29,12 +30,19 @@ export function SemanticBadge({
         <Badge
             variant="outline"
             className={cn(
-                'rounded-md border px-2 py-0.5 text-xs font-medium',
+                'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
                 SEMANTIC_BADGE_CLASSES[variant],
                 className,
             )}
         >
-            {label}
+            <span
+                aria-hidden="true"
+                className={cn(
+                    'size-1.5 shrink-0 rounded-full',
+                    SEMANTIC_DOT_CLASSES[variant],
+                )}
+            />
+            <span>{label}</span>
         </Badge>
     );
 }

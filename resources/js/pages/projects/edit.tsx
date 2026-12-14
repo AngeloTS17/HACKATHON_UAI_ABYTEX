@@ -1,5 +1,11 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { PageHeader } from '@/components/shared/page-header';
+import { ArrowLeft } from 'lucide-react';
+import {
+    FieldError,
+    FormErrorSummary,
+} from '@/components/shared/form-feedback';
+import { ModuleHero } from '@/components/shared/module-hero';
+import { ProjectStatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,6 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import type { OrganizationSummary } from '@/types/auth';
 import type { ProjectItem } from '@/types/domain';
 
@@ -46,19 +53,45 @@ export default function ProjectEdit({
         <>
             <Head title={`Editar ${project.code}`} />
             <form onSubmit={submit} className="space-y-6">
-                <PageHeader
+                <ModuleHero
                     title={`Editar proyecto ${project.code}`}
-                    description="Actualiza la información general, fechas o estado del proyecto."
+                    description="Actualiza la información general, fechas, organizaciones participantes o estado del proyecto."
+                    badge={
+                        <>
+                            <span className="inline-flex items-center rounded-md border border-white/20 bg-white/12 px-2 py-0.5 font-mono text-xs font-semibold text-white">
+                                {project.code}
+                            </span>
+                            <ProjectStatusBadge status={project.status} />
+                        </>
+                    }
+                    actions={
+                        <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/18 hover:text-white focus-visible:outline-white"
+                        >
+                            <Link href="/projects">
+                                <ArrowLeft
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
+                                <span>Volver a proyectos</span>
+                            </Link>
+                        </Button>
+                    }
                 />
 
-                <Card className="rounded-xl border shadow-xs">
-                    <CardHeader className="pb-3">
-                        <CardTitle className="text-base font-semibold text-foreground">
+                <FormErrorSummary errors={form.errors} />
+
+                <Card className="rounded-xl border border-border bg-card shadow-none">
+                    <CardHeader className="border-b border-border-subtle pb-4">
+                        <CardTitle className="text-base font-semibold text-ink">
                             Datos del proyecto
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-1.5">
+                    <CardContent className="grid grid-cols-1 items-start gap-5 pt-5 md:grid-cols-2">
+                        <div className="min-w-0 space-y-1.5">
                             <Label htmlFor="name">Nombre *</Label>
                             <Input
                                 id="name"
@@ -66,14 +99,20 @@ export default function ProjectEdit({
                                 onChange={(e) =>
                                     form.setData('name', e.target.value)
                                 }
+                                aria-invalid={Boolean(form.errors.name)}
+                                aria-describedby={
+                                    form.errors.name
+                                        ? 'edit-name-error'
+                                        : undefined
+                                }
                             />
-                            {form.errors.name && (
-                                <p className="text-xs text-destructive">
-                                    {form.errors.name}
-                                </p>
-                            )}
+                            <FieldError
+                                id="edit-name-error"
+                                message={form.errors.name}
+                            />
                         </div>
-                        <div className="space-y-1.5">
+
+                        <div className="min-w-0 space-y-1.5">
                             <Label htmlFor="code">Código *</Label>
                             <Input
                                 id="code"
@@ -84,14 +123,21 @@ export default function ProjectEdit({
                                         e.target.value.toUpperCase(),
                                     )
                                 }
+                                aria-invalid={Boolean(form.errors.code)}
+                                aria-describedby={
+                                    form.errors.code
+                                        ? 'edit-code-error'
+                                        : undefined
+                                }
+                                className="font-mono uppercase"
                             />
-                            {form.errors.code && (
-                                <p className="text-xs text-destructive">
-                                    {form.errors.code}
-                                </p>
-                            )}
+                            <FieldError
+                                id="edit-code-error"
+                                message={form.errors.code}
+                            />
                         </div>
-                        <div className="space-y-1.5">
+
+                        <div className="min-w-0 space-y-1.5">
                             <Label htmlFor="provider_id">Proveedor *</Label>
                             <Select
                                 value={form.data.provider_id}
@@ -99,7 +145,17 @@ export default function ProjectEdit({
                                     form.setData('provider_id', v)
                                 }
                             >
-                                <SelectTrigger id="provider_id">
+                                <SelectTrigger
+                                    id="provider_id"
+                                    aria-invalid={Boolean(
+                                        form.errors.provider_id,
+                                    )}
+                                    aria-describedby={
+                                        form.errors.provider_id
+                                            ? 'edit-provider-error'
+                                            : undefined
+                                    }
+                                >
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -113,8 +169,13 @@ export default function ProjectEdit({
                                     ))}
                                 </SelectContent>
                             </Select>
+                            <FieldError
+                                id="edit-provider-error"
+                                message={form.errors.provider_id}
+                            />
                         </div>
-                        <div className="space-y-1.5">
+
+                        <div className="min-w-0 space-y-1.5">
                             <Label htmlFor="client_id">Cliente *</Label>
                             <Select
                                 value={form.data.client_id}
@@ -122,7 +183,17 @@ export default function ProjectEdit({
                                     form.setData('client_id', v)
                                 }
                             >
-                                <SelectTrigger id="client_id">
+                                <SelectTrigger
+                                    id="client_id"
+                                    aria-invalid={Boolean(
+                                        form.errors.client_id,
+                                    )}
+                                    aria-describedby={
+                                        form.errors.client_id
+                                            ? 'edit-client-error'
+                                            : undefined
+                                    }
+                                >
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -136,8 +207,13 @@ export default function ProjectEdit({
                                     ))}
                                 </SelectContent>
                             </Select>
+                            <FieldError
+                                id="edit-client-error"
+                                message={form.errors.client_id}
+                            />
                         </div>
-                        <div className="space-y-1.5">
+
+                        <div className="min-w-0 space-y-1.5">
                             <Label htmlFor="start_date">Fecha de inicio</Label>
                             <Input
                                 id="start_date"
@@ -146,9 +222,20 @@ export default function ProjectEdit({
                                 onChange={(e) =>
                                     form.setData('start_date', e.target.value)
                                 }
+                                aria-invalid={Boolean(form.errors.start_date)}
+                                aria-describedby={
+                                    form.errors.start_date
+                                        ? 'edit-start-date-error'
+                                        : undefined
+                                }
+                            />
+                            <FieldError
+                                id="edit-start-date-error"
+                                message={form.errors.start_date}
                             />
                         </div>
-                        <div className="space-y-1.5">
+
+                        <div className="min-w-0 space-y-1.5">
                             <Label htmlFor="end_date">Fecha de fin</Label>
                             <Input
                                 id="end_date"
@@ -157,9 +244,20 @@ export default function ProjectEdit({
                                 onChange={(e) =>
                                     form.setData('end_date', e.target.value)
                                 }
+                                aria-invalid={Boolean(form.errors.end_date)}
+                                aria-describedby={
+                                    form.errors.end_date
+                                        ? 'edit-end-date-error'
+                                        : undefined
+                                }
+                            />
+                            <FieldError
+                                id="edit-end-date-error"
+                                message={form.errors.end_date}
                             />
                         </div>
-                        <div className="space-y-1.5">
+
+                        <div className="min-w-0 space-y-1.5">
                             <Label htmlFor="status">Estado *</Label>
                             <Select
                                 value={form.data.status}
@@ -170,7 +268,15 @@ export default function ProjectEdit({
                                     )
                                 }
                             >
-                                <SelectTrigger id="status">
+                                <SelectTrigger
+                                    id="status"
+                                    aria-invalid={Boolean(form.errors.status)}
+                                    aria-describedby={
+                                        form.errors.status
+                                            ? 'edit-status-error'
+                                            : undefined
+                                    }
+                                >
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -185,8 +291,13 @@ export default function ProjectEdit({
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
+                            <FieldError
+                                id="edit-status-error"
+                                message={form.errors.status}
+                            />
                         </div>
-                        <div className="space-y-1.5">
+
+                        <div className="min-w-0 space-y-1.5">
                             <Label htmlFor="repository_url">
                                 URL de referencia
                             </Label>
@@ -200,24 +311,46 @@ export default function ProjectEdit({
                                         e.target.value,
                                     )
                                 }
+                                aria-invalid={Boolean(
+                                    form.errors.repository_url,
+                                )}
+                                aria-describedby={
+                                    form.errors.repository_url
+                                        ? 'edit-repo-error'
+                                        : undefined
+                                }
+                            />
+                            <FieldError
+                                id="edit-repo-error"
+                                message={form.errors.repository_url}
                             />
                         </div>
-                        <div className="space-y-1.5 sm:col-span-2">
+
+                        <div className="min-w-0 space-y-1.5 md:col-span-2">
                             <Label htmlFor="description">Descripción</Label>
-                            <textarea
+                            <Textarea
                                 id="description"
                                 rows={3}
                                 value={form.data.description}
                                 onChange={(e) =>
                                     form.setData('description', e.target.value)
                                 }
-                                className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
+                                aria-invalid={Boolean(form.errors.description)}
+                                aria-describedby={
+                                    form.errors.description
+                                        ? 'edit-description-error'
+                                        : undefined
+                                }
+                            />
+                            <FieldError
+                                id="edit-description-error"
+                                message={form.errors.description}
                             />
                         </div>
                     </CardContent>
                 </Card>
 
-                <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
+                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border-subtle pt-4">
                     <Button variant="outline" asChild>
                         <Link href="/projects">Cancelar</Link>
                     </Button>

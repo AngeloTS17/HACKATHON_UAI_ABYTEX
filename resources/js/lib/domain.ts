@@ -14,12 +14,24 @@ export type SemanticVariant =
     | 'merge';
 
 export const SEMANTIC_BADGE_CLASSES: Record<SemanticVariant, string> = {
-    neutral: 'bg-[#f1f5f9] text-[#475569] border-[#e2e8f0]',
-    info: 'bg-[#e8f2f4] text-[#074559] border-[#cce0e5]',
-    success: 'bg-[#dcfce7] text-[#166534] border-[#bbf7d0]',
-    warning: 'bg-[#fef3c7] text-[#92400e] border-[#fde68a]',
-    error: 'bg-[#fee2e2] text-[#b91c1c] border-[#fecaca]',
-    merge: 'bg-[#ede9fe] text-[#6d28d9] border-[#ddd6fe]',
+    neutral:
+        'bg-status-neutral-bg text-status-neutral-fg border-status-neutral-border',
+    info: 'bg-status-info-bg text-status-info-fg border-status-info-border',
+    success:
+        'bg-status-success-bg text-status-success-fg border-status-success-border',
+    warning:
+        'bg-status-warning-bg text-status-warning-fg border-status-warning-border',
+    error: 'bg-status-error-bg text-status-error-fg border-status-error-border',
+    merge: 'bg-status-merge-bg text-status-merge-fg border-status-merge-border',
+};
+
+export const SEMANTIC_DOT_CLASSES: Record<SemanticVariant, string> = {
+    neutral: 'bg-status-neutral-fg',
+    info: 'bg-brand-secondary',
+    success: 'bg-status-success-fg',
+    warning: 'bg-status-warning-fg',
+    error: 'bg-status-error-fg',
+    merge: 'bg-status-merge-fg',
 };
 
 export const PROJECT_STATUS_MAP: Record<
@@ -65,7 +77,10 @@ export const RISK_STATUS_MAP: Record<
     accepted: { label: 'Aceptado', variant: 'neutral' },
 };
 
-export function getRiskSeverity(probability: number, impact: number): {
+export function getRiskSeverity(
+    probability: number,
+    impact: number,
+): {
     score: number;
     label: string;
     variant: SemanticVariant;

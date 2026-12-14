@@ -1,14 +1,19 @@
 import { Head, useForm } from '@inertiajs/react';
-import { Plus, Users } from 'lucide-react';
+import { Building2, Plus, UserCheck, Users } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState } from '@/components/shared/empty-state';
-import { PageHeader } from '@/components/shared/page-header';
+import {
+    FieldError,
+    FormErrorSummary,
+} from '@/components/shared/form-feedback';
+import { ModuleHero } from '@/components/shared/module-hero';
 import { SemanticBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -25,6 +30,14 @@ import {
 } from '@/components/ui/select';
 import type { OrganizationSummary, Role, User } from '@/types/auth';
 import type { Paginated } from '@/types/domain';
+
+function getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length <= 1) {
+        return name.slice(0, 2).toUpperCase();
+    }
+    return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
+}
 
 export default function AdminUsersIndex({
     users,
@@ -58,34 +71,66 @@ export default function AdminUsersIndex({
         form.post('/users', {
             onSuccess: () => {
                 form.reset();
+                form.clearErrors();
                 setOpen(false);
             },
         });
     };
 
+    const formErrors = form.errors as Record<string, string | undefined>;
+    const roleError = formErrors.roles ?? formErrors.role;
+    const activeCount = users.data.filter((u) => u.is_active).length;
+
     return (
         <>
             <Head title="Usuarios" />
             <div className="space-y-6">
-                <PageHeader
+                <ModuleHero
                     title="Usuarios"
-                    description="Gestiona las cuentas de usuarios y sus roles globales."
+                    description="Gestiona las cuentas de usuarios, su pertenencia organizacional y sus roles globales."
                     actions={
                         canCreate ? (
-                            <Dialog open={open} onOpenChange={setOpen}>
+                            <Dialog
+                                open={open}
+                                onOpenChange={(nextOpen) => {
+                                    setOpen(nextOpen);
+                                    if (!nextOpen) {
+                                        form.clearErrors();
+                                    }
+                                }}
+                            >
                                 <DialogTrigger asChild>
-                                    <Button>
-                                        <Plus className="mr-1.5 size-4" />
-                                        Nuevo usuario
+                                    <Button
+                                        size="sm"
+                                        className="bg-white font-semibold text-[#074559] hover:bg-[#eaf2f5] focus-visible:outline-white"
+                                    >
+                                        <Plus
+                                            className="size-4"
+                                            aria-hidden="true"
+                                        />
+                                        <span>Nuevo usuario</span>
                                     </Button>
                                 </DialogTrigger>
                                 <DialogContent>
                                     <DialogHeader>
-                                        <DialogTitle>Nuevo usuario</DialogTitle>
+                                        <DialogTitle className="text-ink">
+                                            Nuevo usuario
+                                        </DialogTitle>
+                                        <DialogDescription>
+                                            Crea una cuenta asignada a una
+                                            organización y define su rol global
+                                            inicial.
+                                        </DialogDescription>
                                     </DialogHeader>
-                                    <form onSubmit={submit} className="space-y-4">
+                                    <form
+                                        onSubmit={submit}
+                                        className="space-y-4"
+                                    >
+                                        <FormErrorSummary errors={formErrors} />
                                         <div className="space-y-1.5">
-                                            <Label>Organización *</Label>
+                                            <Label htmlFor="u-org">
+                                                Organización *
+                                            </Label>
                                             <Select
                                                 value={
                                                     form.data.organization_id
@@ -97,7 +142,17 @@ export default function AdminUsersIndex({
                                                     )
                                                 }
                                             >
-                                                <SelectTrigger>
+                                                <SelectTrigger
+                                                    id="u-org"
+                                                    aria-invalid={Boolean(
+                                                        formErrors.organization_id,
+                                                    )}
+                                                    aria-describedby={
+                                                        formErrors.organization_id
+                                                            ? 'u-org-error'
+                                                            : undefined
+                                                    }
+                                                >
                                                     <SelectValue />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -111,7 +166,14 @@ export default function AdminUsersIndex({
                                                     ))}
                                                 </SelectContent>
                                             </Select>
+                                            <FieldError
+                                                id="u-org-error"
+                                                message={
+                                                    formErrors.organization_id
+                                                }
+                                            />
                                         </div>
+
                                         <div className="space-y-1.5">
                                             <Label htmlFor="u-name">
                                                 Nombre *
@@ -125,13 +187,22 @@ export default function AdminUsersIndex({
                                                         e.target.value,
                                                     )
                                                 }
+                                                aria-invalid={Boolean(
+                                                    formErrors.name,
+                                                )}
+                                                aria-describedby={
+                                                    formErrors.name
+                                                        ? 'u-name-error'
+                                                        : undefined
+                                                }
+                                                placeholder="Nombre completo"
                                             />
-                                            {form.errors.name && (
-                                                <p className="text-xs text-destructive">
-                                                    {form.errors.name}
-                                                </p>
-                                            )}
+                                            <FieldError
+                                                id="u-name-error"
+                                                message={formErrors.name}
+                                            />
                                         </div>
+
                                         <div className="space-y-1.5">
                                             <Label htmlFor="u-email">
                                                 Correo *
@@ -146,15 +217,24 @@ export default function AdminUsersIndex({
                                                         e.target.value,
                                                     )
                                                 }
+                                                aria-invalid={Boolean(
+                                                    formErrors.email,
+                                                )}
+                                                aria-describedby={
+                                                    formErrors.email
+                                                        ? 'u-email-error'
+                                                        : undefined
+                                                }
+                                                placeholder="usuario@empresa.com"
                                             />
-                                            {form.errors.email && (
-                                                <p className="text-xs text-destructive">
-                                                    {form.errors.email}
-                                                </p>
-                                            )}
+                                            <FieldError
+                                                id="u-email-error"
+                                                message={formErrors.email}
+                                            />
                                         </div>
-                                        <div className="grid grid-cols-2 gap-3">
-                                            <div className="space-y-1.5">
+
+                                        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                                            <div className="min-w-0 space-y-1.5">
                                                 <Label htmlFor="u-pass">
                                                     Contraseña *
                                                 </Label>
@@ -168,17 +248,43 @@ export default function AdminUsersIndex({
                                                             e.target.value,
                                                         )
                                                     }
+                                                    aria-invalid={Boolean(
+                                                        formErrors.password,
+                                                    )}
+                                                    aria-describedby={
+                                                        formErrors.password
+                                                            ? 'u-pass-error'
+                                                            : undefined
+                                                    }
+                                                />
+                                                <FieldError
+                                                    id="u-pass-error"
+                                                    message={
+                                                        formErrors.password
+                                                    }
                                                 />
                                             </div>
-                                            <div className="space-y-1.5">
-                                                <Label>Rol *</Label>
+                                            <div className="min-w-0 space-y-1.5">
+                                                <Label htmlFor="u-role">
+                                                    Rol *
+                                                </Label>
                                                 <Select
                                                     value={form.data.role}
                                                     onValueChange={(v) =>
                                                         form.setData('role', v)
                                                     }
                                                 >
-                                                    <SelectTrigger>
+                                                    <SelectTrigger
+                                                        id="u-role"
+                                                        aria-invalid={Boolean(
+                                                            roleError,
+                                                        )}
+                                                        aria-describedby={
+                                                            roleError
+                                                                ? 'u-role-error'
+                                                                : undefined
+                                                        }
+                                                    >
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
@@ -192,8 +298,13 @@ export default function AdminUsersIndex({
                                                         ))}
                                                     </SelectContent>
                                                 </Select>
+                                                <FieldError
+                                                    id="u-role-error"
+                                                    message={roleError}
+                                                />
                                             </div>
                                         </div>
+
                                         <DialogFooter>
                                             <Button
                                                 type="button"
@@ -206,7 +317,9 @@ export default function AdminUsersIndex({
                                                 type="submit"
                                                 disabled={form.processing}
                                             >
-                                                Crear usuario
+                                                {form.processing
+                                                    ? 'Creando...'
+                                                    : 'Crear usuario'}
                                             </Button>
                                         </DialogFooter>
                                     </form>
@@ -214,6 +327,27 @@ export default function AdminUsersIndex({
                             </Dialog>
                         ) : undefined
                     }
+                    stats={[
+                        {
+                            label: 'Usuarios registrados',
+                            value: users.total,
+                            subtext: `${users.data.length} en página`,
+                            icon: Users,
+                        },
+                        {
+                            label: 'Cuentas activas',
+                            value: activeCount,
+                            subtext: 'Con acceso habilitado',
+                            icon: UserCheck,
+                            tone: 'success',
+                        },
+                        {
+                            label: 'Organizaciones',
+                            value: organizations.length,
+                            subtext: 'Disponibles en ámbito',
+                            icon: Building2,
+                        },
+                    ]}
                 />
 
                 {users.data.length === 0 ? (
@@ -223,12 +357,17 @@ export default function AdminUsersIndex({
                         description="No se encontraron usuarios en tu ámbito organizacional."
                     />
                 ) : (
-                    <Card className="rounded-xl border shadow-xs">
+                    <Card className="overflow-hidden rounded-xl border border-border bg-card py-0 shadow-none">
                         <CardContent className="p-0">
-                            <div className="overflow-x-auto">
+                            <div
+                                role="region"
+                                aria-label="Listado de usuarios"
+                                tabIndex={0}
+                                className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-secondary"
+                            >
                                 <table className="w-full text-left text-sm">
                                     <thead>
-                                        <tr className="border-b border-border bg-secondary/60 text-xs font-medium text-muted-foreground">
+                                        <tr className="border-b border-border bg-surface-soft/55 text-xs font-medium text-muted-foreground">
                                             <th className="px-4 py-3">
                                                 Usuario
                                             </th>
@@ -236,29 +375,43 @@ export default function AdminUsersIndex({
                                                 Organización
                                             </th>
                                             <th className="px-4 py-3">Roles</th>
-                                            <th className="px-4 py-3">Estado</th>
+                                            <th className="px-4 py-3">
+                                                Estado
+                                            </th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-border/60">
+                                    <tbody className="divide-y divide-border-subtle">
                                         {users.data.map((u) => (
                                             <tr
                                                 key={u.id}
-                                                className="hover:bg-accent/40"
+                                                className="transition-colors duration-150 hover:bg-surface-hover/55"
                                             >
-                                                <td className="px-4 py-3">
-                                                    <div className="font-medium text-foreground">
-                                                        {u.name}
-                                                    </div>
-                                                    <div className="text-xs text-muted-foreground">
-                                                        {u.email}
+                                                <td className="px-4 py-3.5">
+                                                    <div className="flex items-center gap-3">
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-status-info-border bg-accent text-xs font-semibold text-primary"
+                                                        >
+                                                            {getInitials(
+                                                                u.name,
+                                                            )}
+                                                        </span>
+                                                        <div className="min-w-0">
+                                                            <div className="truncate font-medium text-ink">
+                                                                {u.name}
+                                                            </div>
+                                                            <div className="truncate text-xs text-muted-foreground">
+                                                                {u.email}
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-3 text-xs text-foreground">
+                                                <td className="px-4 py-3.5 text-xs text-foreground">
                                                     {u.organization?.name ??
                                                         '—'}
                                                 </td>
-                                                <td className="px-4 py-3">
-                                                    <div className="flex flex-wrap gap-1">
+                                                <td className="px-4 py-3.5">
+                                                    <div className="flex flex-wrap gap-1.5">
                                                         {(u.roles ?? []).map(
                                                             (r) => (
                                                                 <SemanticBadge
@@ -272,7 +425,7 @@ export default function AdminUsersIndex({
                                                         )}
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-3">
+                                                <td className="px-4 py-3.5 whitespace-nowrap">
                                                     <SemanticBadge
                                                         label={
                                                             u.is_active
