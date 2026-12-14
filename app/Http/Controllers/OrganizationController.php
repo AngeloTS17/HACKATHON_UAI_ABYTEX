@@ -6,6 +6,7 @@ use App\Http\Requests\Organizations\StoreOrganizationRequest;
 use App\Http\Requests\Organizations\UpdateOrganizationRequest;
 use App\Models\Organization;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -28,11 +29,17 @@ class OrganizationController extends Controller
         return response()->json($query->paginate(15));
     }
 
-    public function store(StoreOrganizationRequest $request): JsonResponse
+    public function store(StoreOrganizationRequest $request): JsonResponse|RedirectResponse
     {
         $organization = Organization::query()->create($request->validated());
 
-        return response()->json(['data' => $organization], 201);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $organization], 201);
+        }
+
+        return redirect()
+            ->route('admin.organizations.index')
+            ->with('success', "Organización {$organization->name} creada correctamente.");
     }
 
     public function show(Organization $organization): JsonResponse
@@ -42,10 +49,14 @@ class OrganizationController extends Controller
         return response()->json(['data' => $organization]);
     }
 
-    public function update(UpdateOrganizationRequest $request, Organization $organization): JsonResponse
+    public function update(UpdateOrganizationRequest $request, Organization $organization): JsonResponse|RedirectResponse
     {
         $organization->update($request->validated());
 
-        return response()->json(['data' => $organization->fresh()]);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $organization->fresh()]);
+        }
+
+        return back()->with('success', "Organización {$organization->name} actualizada.");
     }
 }

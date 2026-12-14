@@ -9,6 +9,7 @@ use App\Models\ProjectMember;
 use App\Models\User;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 
 class ProjectMemberController extends Controller
@@ -27,7 +28,7 @@ class ProjectMemberController extends Controller
         return response()->json(['data' => $members]);
     }
 
-    public function store(StoreProjectMemberRequest $request, Project $project): JsonResponse
+    public function store(StoreProjectMemberRequest $request, Project $project): JsonResponse|RedirectResponse
     {
         /** @var User $actor */
         $actor = $request->user();
@@ -37,15 +38,23 @@ class ProjectMemberController extends Controller
 
         $projectMember = $this->projectService->addMember($project, $actor, $member);
 
-        return response()->json(['data' => $projectMember], 201);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $projectMember], 201);
+        }
+
+        return back()->with('success', 'Integrante agregado al proyecto.');
     }
 
-    public function update(UpdateProjectMemberRequest $request, Project $project, ProjectMember $member): JsonResponse
+    public function update(UpdateProjectMemberRequest $request, Project $project, ProjectMember $member): JsonResponse|RedirectResponse
     {
         abort_if($member->project_id !== $project->id, 404);
 
         $updated = $this->projectService->updateMemberStatus($member, (bool) $request->validated('is_active'));
 
-        return response()->json(['data' => $updated]);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $updated]);
+        }
+
+        return back()->with('success', 'Estado del integrante actualizado.');
     }
 }

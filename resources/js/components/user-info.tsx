@@ -10,22 +10,25 @@ export function UserInfo({
     showEmail?: boolean;
 }) {
     const getInitials = useInitials();
+    const subtitle = showEmail
+        ? user.email
+        : (user.organization?.name ?? user.email);
 
     return (
         <>
             <Avatar className="h-8 w-8 overflow-hidden rounded-full">
                 <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="rounded-lg bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
+                <AvatarFallback className="rounded-full bg-accent text-xs font-semibold text-primary">
                     {getInitials(user.name)}
                 </AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
-                {showEmail && (
-                    <span className="truncate text-xs text-muted-foreground">
-                        {user.email}
-                    </span>
-                )}
+                <span className="truncate font-medium text-foreground">
+                    {user.name}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">
+                    {subtitle}
+                </span>
             </div>
         </>
     );

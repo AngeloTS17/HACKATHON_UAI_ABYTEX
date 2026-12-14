@@ -9,6 +9,7 @@ use App\Models\Risk;
 use App\Models\User;
 use App\Services\RiskService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -31,23 +32,33 @@ class RiskController extends Controller
         return response()->json($query->paginate(15));
     }
 
-    public function store(StoreRiskRequest $request, Requirement $requirement): JsonResponse
+    public function store(StoreRiskRequest $request, Requirement $requirement): JsonResponse|RedirectResponse
     {
         /** @var User $actor */
         $actor = $request->user();
 
         $risk = $this->riskService->createRisk($requirement, $actor, $request->validated());
 
-        return response()->json(['data' => $risk], 201);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $risk], 201);
+        }
+
+        return redirect()
+            ->route('requirements.show', $requirement)
+            ->with('success', 'Riesgo registrado correctamente.');
     }
 
-    public function update(UpdateRiskRequest $request, Risk $risk): JsonResponse
+    public function update(UpdateRiskRequest $request, Risk $risk): JsonResponse|RedirectResponse
     {
         /** @var User $actor */
         $actor = $request->user();
 
         $updated = $this->riskService->updateRisk($risk, $actor, $request->validated());
 
-        return response()->json(['data' => $updated]);
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['data' => $updated]);
+        }
+
+        return back()->with('success', 'Riesgo actualizado.');
     }
 }
