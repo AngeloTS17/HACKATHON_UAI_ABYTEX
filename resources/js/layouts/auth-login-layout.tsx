@@ -53,6 +53,7 @@ function TraceGraph() {
             <svg
                 className="trace-graph"
                 viewBox="0 0 720 360"
+                preserveAspectRatio="xMidYMid meet"
                 role="img"
                 aria-labelledby="trace-graph-title trace-graph-description"
             >
